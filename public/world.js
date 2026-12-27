@@ -214,7 +214,7 @@ function buildWorld(def) {
     const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lam({ color: c })); m.position.set(x, y, z); m.castShadow = true; G.add(m); return m; };
     for (const s of [-1, 1]) box(.7, 8, .7, '#ffffff', s * 12, 4, 0);
     box(25, 2.2, .9, '#e8442e', 0, 8, 0);
-    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 88; const c = cv.getContext('2d'); c.fillStyle = '#e8442e'; c.fillRect(0, 0, 1024, 88); c.fillStyle = '#fff'; c.font = '700 66px "Barlow Condensed",Arial Narrow,sans-serif'; c.textAlign = 'center'; c.fillText(def.name + ' circuit', 512, 66);
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 88; const c = cv.getContext('2d'); c.fillStyle = '#e8442e'; c.fillRect(0, 0, 1024, 88); c.fillStyle = '#fff'; c.font = '700 66px "Barlow Condensed",Arial Narrow,sans-serif'; c.textAlign = 'center'; c.fillText('DRIFTUP by OTIX GAMES', 512, 66);
     for (let i = 0; i < 24; i++) { c.fillStyle = (i + (i / 12 | 0)) % 2 ? '#fff' : '#1c2b33'; const k = i % 12; c.fillRect((k < 6 ? k * 22 : 1024 - (12 - k) * 22), (i / 12 | 0) * 44, 22, 44); }
     const b = new THREE.Mesh(new THREE.PlaneGeometry(25, 2.15), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) })); b.rotation.y = Math.PI; b.position.set(0, 8, -.47); G.add(b); const b2 = b.clone(); b2.rotation.y = 0; b2.position.z = .47; G.add(b2);
     for (let r = 0; r < 5; r++) box(1.6, 1.2 + r, 44, r % 2 ? '#dfe5e6' : '#f3f5f4', -17 - r * 1.6, (1.2 + r) / 2 - .5, -28);

@@ -52,7 +52,8 @@ const SOUND = (() => {
     racingNow = live; if (!ready || ac.state !== 'running') return; const t = ac.currentTime; if (!live) return quiet(t); let fast = 0;
     for (let i = 0; i < 2; i++) { const e = eng[i], c = players[i]; if (!c) { e.g.gain.setTargetAtTime(0, t, .08); e.skid.gain.setTargetAtTime(0, t, .05); e.jet.gain.setTargetAtTime(0, t, .1); e.hum.gain.setTargetAtTime(0, t, .1); continue; }
       const s = Math.hypot(c.vx, c.vz), two = players.length > 1 ? .75 : 1; fast = Math.max(fast, s); if (e.pan) e.pan.pan.value = players.length > 1 ? (i ? .45 : -.45) : 0; engine(e, c, t, (over ? .16 : .36) * two, true, dt);
-      const slip = c.air || c.crash ? 0 : c.drift ? .2 + Math.min(.32, Math.abs(c.l) * .02) : c.braking && s > 12 ? .14 : c.slip > .3 ? .1 : 0; e.skid.gain.setTargetAtTime(slip * two, t, slip ? .05 : .09); e.sq.playbackRate.setTargetAtTime(.82 + Math.min(.3, s / 260) + Math.min(.12, Math.abs(c.ang || 0) * .14), t, .08);
+      if (c.drift && !e.slid && s > 10) play('bite', .75 * two, { rate: .92 + Math.random() * .2, gap: .5 }); e.slid = c.drift;
+      const slip = c.air || c.crash ? 0 : c.drift ? .34 + Math.min(.42, Math.abs(c.l) * .026) : c.braking && s > 12 ? .14 : c.slip > .3 ? .1 : 0; e.skid.gain.setTargetAtTime(slip * two, t, slip ? .05 : .09); e.sq.playbackRate.setTargetAtTime(.82 + Math.min(.3, s / 260) + Math.min(.12, Math.abs(c.ang || 0) * .14), t, .08);
       e.jet.gain.setTargetAtTime(c.boost ? (c.nm === 2 ? .4 : .24) * two : 0, t, c.boost ? .06 : .16); e.jt.playbackRate.setTargetAtTime(c.nm === 2 ? 1.7 : 1.25, t, .15); }
     wind.g.gain.setTargetAtTime(Math.min(.5, (fast / 100) ** 2 * .5), t, .12); wind.f.frequency.setTargetAtTime(280 + fast * 14, t, .12);
     // the nearest rival, heard from the camera, so a car coming past really comes past

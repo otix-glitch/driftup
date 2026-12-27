@@ -42,5 +42,5 @@ three.js r128 and GLTFLoader.js, MIT.
 ## Sound
 - Music: MintoDog (OpenGameArt), CC0: Racing Game Menu, Racing Game Result, Racing Game Finish & Jingle, Cool Highway, Sky Blue Street, Hot Roadway, Darkness Road, Blossom Mountain, Neon Sign Circuit (normal and climax versions). Loudness evened out.
 - Oculus Audio Pack by Meta (https://github.com/facebookincubator/Meta-open-sound), CC BY 4.0: car engine slow and high loops, metal hit 04, sci-fi confirm, level up 01. Trimmed, levelled and looped.
-- The Motion Monkey Free Retro Arcade Sounds Pack, CC0: tyre skid. Kenney (kenney.nl), CC0: interface, impact and sci-fi sounds. Wyzowl SFX Kit, CC0: whooshes and coins.
+- Drift and skid sounds: made for this game. Kenney (kenney.nl), CC0: interface, impact and sci-fi sounds. Wyzowl SFX Kit, CC0: whooshes and coins.
 - OpenGameArt, CC0: qubodup (crash), Tim Rockk (announcer), GGBotNet (car door), and the authors of "rocket engine", "car engine start 01", "50 CC0 sci-fi SFX" and "75 CC0 breaking, falling, hit SFX".

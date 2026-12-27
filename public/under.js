@@ -66,7 +66,7 @@ function underMeshes(t, L, ground, lamb, many, add) {
 }
 
 // ---- roadside: lamp posts, sponsor boards, catch fencing and overhead gantries
-const BOARDS = [['OTIX GAMES', '#e63a2c', '#ffffff'], ['DRIFTUP', '#10182c', '#ffc93c'], ['SUPER NITRO', '#6b1fc9', '#ffffff'], ['DRIFT KING', '#ffc93c', '#10182c'], ['UNDER ROAD CLUB', '#0d4fa3', '#ffffff']];
+const BOARDS = [['OTIX GAMES', '#e63a2c', '#ffffff'], ['DRIFTUP', '#10182c', '#ffc93c'], ['OTIX GAMES', '#6b1fc9', '#ffffff'], ['DRIFTUP', '#ffc93c', '#10182c'], ['OTIX GAMES', '#0d4fa3', '#ffffff']];
 function boardTexture([text, back, ink], w = 1024, h = 160) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.fillStyle = back; x.fillRect(0, 0, w, h); x.fillStyle = ink; x.font = `italic 700 ${h * .74 | 0}px "Barlow Condensed",Arial Narrow,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h * .54); x.globalAlpha = .9; for (const s of [0, 1]) for (let i = 0; i < 3; i++) { const p = s ? w - 34 - i * 26 : 20 + i * 26; x.beginPath(); x.moveTo(p + 12, 22); x.lineTo(p + 24, 22); x.lineTo(p + 10, h - 22); x.lineTo(p - 2, h - 22); x.fill(); } const t = new THREE.CanvasTexture(cv); t.anisotropy = 4; return t; }
 function roadside(t, lamb, many, add, open) {
   const n = t.n, posts = [], arms = [], heads = [], boards = BOARDS.map(() => []), clear = (i, s) => t.cliff[s < 0 ? 0 : 1][mod(i, n)] < 2 && !open(mod(i, n), s) && !(t.tunnel && mod(i, n) > t.tunnel.a - 8 && mod(i, n) < t.tunnel.b + 8), low = i => Math.abs(t.k[mod(i, n)]) < .012;
