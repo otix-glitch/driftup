@@ -156,3 +156,4 @@ table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:ta
 @media(max-width:800px){.parts{grid-column:1/-1;grid-template-columns:1fr 1fr}#panel .part{padding:7px 9px;gap:4px 8px}.pn small{display:block;margin:0}.part .coins,.full{font-size:15px}}
 @media(min-width:801px){.g-info:has(.parts)~.g-arrow.l{left:350px}}@media(min-width:801px) and (max-width:1080px){.g-info:has(.parts)~.g-arrow.l{left:290px}}
 @media(max-width:800px){#panel .modes button:last-child{grid-column:1/-1}}
+.gsi{color-scheme:light}
