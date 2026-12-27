@@ -183,3 +183,4 @@ table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:ta
 .gated .title{gap:13px}.gated .title .brand{--size:56px}#gate{gap:9px}#gate p{font-size:15px}#guest{min-height:36px}
 #place{bottom:74px}
 }
+#gate .gsi:empty::before{content:'';width:300px;height:40px;border-radius:4px;background:#fff;opacity:.16}

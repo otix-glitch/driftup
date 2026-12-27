@@ -45,14 +45,14 @@ function listen() {
 }
 async function netInit() {
   NET.online = []; NET.user = null; NET.google = null;
-  if (SITE) { try { const q = await (await fetch('/api/me')).json(); NET.user = q.user; NET.google = q.clientId ? { id: q.clientId, nonce: q.nonce } : null; NET.why = ''; } catch { NET.why = 'The race server can’t be reached. Check your connection and try again.'; }
+  if (SITE) { try { const early = self.ME; self.ME = null; const q = await (early || fetch('/api/me').then(r => r.json())); try { q.user ? localStorage.setItem('riviera.signed', '1') : localStorage.removeItem('riviera.signed'); } catch {} NET.user = q.user; NET.google = q.clientId ? { id: q.clientId, nonce: q.nonce } : null; NET.why = ''; } catch { NET.why = 'The race server can’t be reached. Check your connection and try again.'; }
     if (NET.user) { NET.api = serverRooms(c => { NET.api = null; NET.online = []; if (c === 4003) NET.why = 'DriftUp is open in too many tabs. Close one and reload.'; else if (c === 4401) netInit(); else NET.why = 'You’re playing online in another tab.'; NET.onOpen({}); }); listen(); } }
   else { try { NET.api = await (self.claude?.use?.('room') ?? null); } catch { NET.api = null; } if (NET.api) listen(); }
   NET.ready = true; NET.onUser?.(); NET.onOpen({});
 }
 let gsi; // Google's own sign-in button; it hands back a signed token, which our server checks
 async function googleButton(box) {
-  if (!NET.google) return; await (gsi ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = ok; s.onerror = () => { gsi = null; no(new Error('gsi')); }; document.head.append(s); }));
+  if (!NET.google) return; await (gsi ||= self.GSI || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = ok; s.onerror = () => { gsi = self.GSI = null; no(new Error('gsi')); }; document.head.append(s); }));
   if (!box.isConnected) return; google.accounts.id.initialize({ client_id: NET.google.id, nonce: NET.google.nonce, callback: netSignIn, ux_mode: 'popup', auto_select: false }); google.accounts.id.renderButton(box, { theme: 'filled_white', size: 'large', text: 'signin_with', width: Math.min(320, box.clientWidth || 280) });
 }
 async function netSignIn(r) { let q; try { q = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: r.credential }) }); } catch {} await netInit(); if (!q?.ok && !NET.user) { NET.why = 'Google sign-in didn’t work that time. Try again.'; NET.onOpen({}); NET.onUser?.(); } }

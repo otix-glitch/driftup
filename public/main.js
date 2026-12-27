@@ -517,17 +517,19 @@ function fillResults(first) {
 
 document.body.classList.toggle('touch', touch);
 // ---- the way in: studio card, title while things load, then any key
-const intro = $('intro'); let gate = SITE ? 'wait' : 'done', loaded = false, shown = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0; document.querySelector('.title .brand').replaceWith(brand());
+const intro = $('intro'); let pressed = false, gate = SITE ? 'wait' : 'done', loaded = false, shown = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0; document.querySelector('.title .brand').replaceWith(brand());
 let gateUp; const gateShown = new Promise(f => { gateUp = f; }); // the heavy graphics set-up waits for this, so sign-in is never stuck behind it
-function openGate() { // on our own site you sign in first; the game goes on loading behind it
-  if (gate === 'done' || !NET.ready || !intro.isConnected) return; if (NET.user || !NET.google) { const was = gate; gate = 'done'; gateUp(); $('gate').hidden = true; intro.classList.remove('gated'); if (was === 'open' && loaded) return enterGame({ type: 'gate' }); return stepIn(); }
-  if (!shown) return; const g = $('gate'), box = g.querySelector('.gsi'); g.querySelector('.note').textContent = NET.why || ''; g.querySelector('.note').hidden = !NET.why; intro.classList.add('gated'); g.hidden = false; if (intro.dataset.step === 'studio') intro.dataset.step = 'title';
+function openGate() { // on our own site: the studio logo, then sign-in, while the game goes on loading behind it
+  if (gate === 'done' || !NET.ready || !intro.isConnected) return; if (NET.user || !NET.google) return passGate(gate === 'open'); if (!shown) return;
+  const g = $('gate'), box = g.querySelector('.gsi'); g.querySelector('.note').textContent = NET.why || ''; g.querySelector('.note').hidden = !NET.why; intro.classList.add('gated'); g.hidden = false; intro.dataset.step = 'title';
   if (gate !== 'open' || box.dataset.n !== NET.google.nonce) { gate = 'open'; box.dataset.n = NET.google.nonce; box.replaceChildren(); // every check needs a fresh button
-    googleButton(box).then(() => { let n = 0; const look = setInterval(() => { const f = box.querySelector('iframe'); if (f ? f.offsetHeight > 20 && getComputedStyle(f).visibility === 'visible' && f.getClientRects().length : ++n > 12) { clearInterval(look); setTimeout(gateUp, 250); } }, 80); }, gateUp); // Google swaps its real button in a moment later
-    gsi?.catch(() => { box.textContent = 'Google’s sign-in button didn’t load. Check your connection or ad blocker, or play as a guest.'; }); }
+    googleButton(box).then(() => { let n = 0; const look = setInterval(() => { const f = box.querySelector('iframe'); if (f ? f.offsetHeight > 20 && getComputedStyle(f).visibility === 'visible' && f.getClientRects().length : ++n > 12) { clearInterval(look); setTimeout(gateUp, 250); } }, 80); }, () => { gateUp(); box.textContent = 'Google’s sign-in button didn’t load. Check your connection or ad blocker, or play as a guest.'; }); } // Google swaps its real button in a moment later
 }
-$('guest').onclick = e => { e.stopPropagation(); gate = 'done'; $('gate').hidden = true; intro.classList.remove('gated'); if (loaded) enterGame({ type: 'gate' }); else stepIn(); };
-const stepIn = () => { if (!shown) return; if (gate !== 'done') { if (intro.dataset.step === 'studio') intro.dataset.step = 'title'; openGate(); if (gate !== 'done') return; } if (!loaded) { intro.dataset.step = 'title'; return; } if (intro.dataset.step === 'ready') return; intro.dataset.step = 'ready'; const b = $('start'); b.textContent = touch ? 'Tap to start' : 'Press any key to start'; b.hidden = false; b.focus({ preventScroll: true }); };
+function passGate(seen) { // signed in, or playing as a guest: straight into the game, as soon as it has loaded
+  gate = 'done'; gateUp(); $('gate').hidden = true; intro.classList.remove('gated'); pressed = seen; if (seen) audioStart(); stepIn();
+}
+$('guest').onclick = e => { e.stopPropagation(); passGate(true); };
+const stepIn = () => { if (!shown) return; if (gate !== 'done') return openGate(); if (!loaded) { intro.dataset.step = 'title'; return; } if (pressed) return enterGame({ type: 'gate' }); if (intro.dataset.step === 'ready') return; intro.dataset.step = 'ready'; const b = $('start'); b.textContent = touch ? 'Tap to start' : 'Press any key to start'; b.hidden = false; b.focus({ preventScroll: true }); };
 setTimeout(() => { shown = 1; stepIn(); }, 2900); stepIn();
 function enterGame(e) {
   if (gate === 'open' && intro.isConnected) return; // the sign-in buttons take the clicks and keys
