@@ -11,9 +11,9 @@ A 3D arcade racer by OTIX Games: career, time trial, online races and the Gauntl
 |---|---|
 | `GOOGLE_CLIENT_ID` | The Web application client ID from Google Cloud. Not secret. |
 | `SESSION_SECRET` | At least 32 random characters. Keeps sign-ins genuine. Secret. |
-| `REDIS_URL` | A Redis database, so everyone meets even when Vercel runs several copies of the server. Secret. |
+| `REDIS_URL` or `KV_URL` | A Redis database, so everyone meets even when Vercel runs several copies of the server. Secret. |
 
-Without the first two, online shows "not set up yet" and everything else works. Without `REDIS_URL`, players can sometimes land on different copies and not see each other.
+Without the first two, online shows "not set up yet" and everything else works. Without a Redis address, players often land on different copies and not see each other.
 
 In Google Cloud, add the site's address (for example `https://your-site.vercel.app`) under **Authorized JavaScript origins**. No redirect address or client secret is needed.
 

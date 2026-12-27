@@ -39,6 +39,12 @@ for (const [kind, make] of Object.entries(buses)) test('two copies of the server
   a2.ws.terminate(); await wait(150); assert.ok(b.rooms[L][a.id], 'a short drop is forgiven'); await wait(500); assert.equal(b.rooms[L][a.id], undefined); assert.equal(b.rooms[R][a.id], undefined);
   await wait(1300); assert.equal(Object.keys(b.rooms[L]).includes(b.id), true, 'heartbeats keep people listed'); b.say({ t: 'set', r: R, p: { h: true, cfg: { t: 1 } } }); await wait(60); assert.equal(B.h.rooms.get(R).peers.get(b.id).p.h, true, 'someone else can host now');
 });
+test('positions are bundled between servers', async () => {
+  const shared = { subs: new Map(), hash: new Map() }, b1 = new MemoryBus(shared); let sent = 0; const pub = b1.publish.bind(b1); b1.publish = (c, m) => { if (m.includes('"many"')) sent++; return pub(c, m); };
+  const A = await copy(b1), B = await copy(new MemoryBus(shared)), ps = [await new Driver(A.port, 'm1').hi(), await new Driver(A.port, 'm2').hi(), await new Driver(A.port, 'm3').hi()], far = await new Driver(B.port, 'm4').hi(), R = 'race-mmmm'; for (const p of [...ps, far]) { p.say({ t: 'join', r: R, p: { n: 'x' } }); await wait(40); }
+  for (let i = 1; i <= 20; i++) { for (const p of ps) p.say({ t: 'set', r: R, p: { s: { a: [i] } } }); await wait(50); } await wait(200);
+  for (const p of ps) assert.deepEqual(far.rooms[R][p.id].s.a, [20]); assert.ok(sent <= 13, sent + ' messages for 60 updates');
+});
 test('the live connection needs a session and our own page', async () => {
   const s = await up(); const { ready } = attach(s); stops.push(async () => { (await ready()).stop(); s.close(); }); const p = s.address().port, tryIt = headers => new Promise(ok => { const w = new WebSocket(`ws://localhost:${p}/api/ws`, { headers }); w.on('open', () => { ok(101); w.terminate(); }); w.on('unexpected-response', (q, r) => ok(r.statusCode)); w.on('error', () => {}); });
   assert.equal(await tryIt({ origin: 'http://localhost:' + p }), 401); assert.equal(await tryIt({ origin: 'https://evil.example', cookie: cookieFor('u') }), 403); assert.equal(await tryIt({ origin: 'http://localhost:' + p, cookie: cookieFor('u') }), 101);
