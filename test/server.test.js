@@ -45,6 +45,10 @@ test('positions are bundled between servers', async () => {
   for (let i = 1; i <= 20; i++) { for (const p of ps) p.say({ t: 'set', r: R, p: { s: { a: [i] } } }); await wait(50); } await wait(200);
   for (const p of ps) assert.deepEqual(far.rooms[R][p.id].s.a, [20]); assert.ok(sent <= 13, sent + ' messages for 60 updates');
 });
+test('everyone who joins at the same moment is seen, on any copy', async () => {
+  for (let k = 0; k < 6; k++) { const shared = { subs: new Map(), hash: new Map() }, slow = () => { const b = new MemoryBus(shared); for (const f of ['put', 'publish', 'subscribe', 'all']) { const g = b[f].bind(b); b[f] = async (...x) => { await wait(Math.random() * 60); const v = await g(...x); await wait(Math.random() * 60); return v; }; } return b; }, cs = await Promise.all([0, 1, 2, 3].map(() => copy(slow(), { beat: 60000 }))), ps = await Promise.all(cs.map((c, i) => new Driver(c.port, 's' + i).hi()));
+    for (const p of ps) p.say({ t: 'join', r: 'lobby', p: { n: 'x' } }); await wait(700); for (const p of ps) assert.equal(Object.keys(p.rooms.lobby).length, 4); }
+});
 if (process.env.TEST_DATABASE_URL) test('a lost database connection heals', async () => {
   const b1 = await PostgresBus.open(process.env.TEST_DATABASE_URL), b2 = await PostgresBus.open(process.env.TEST_DATABASE_URL), A = await copy(b1, { beat: 2000 }), B = await copy(b2, { beat: 2000 }), R = 'race-heal'; stops.push(() => { b1.close(); b2.close(); });
   const a = await new Driver(A.port, 'h1').hi(); a.say({ t: 'join', r: R, p: { n: 'Ada' } }); await wait(200); const cut = await b1.pool.query("select pg_terminate_backend(pid) from pg_stat_activity where query ilike 'listen%' and pid <> pg_backend_pid()"); assert.ok(cut.rowCount >= 1);
