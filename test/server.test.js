@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import http from 'node:http'; import { once } from 'node:events'; import crypto from 'node:crypto'; import WebSocket from 'ws';
 import { certs, idToken, CLIENT } from './helpers.js';
 process.env.GOOGLE_CLIENT_ID = CLIENT; process.env.SESSION_SECRET = 'x'.repeat(40); process.env.GOOGLE_CERTS_URL = 'http://localhost:4599/';
-const { newSession, verifyGoogle } = await import('../lib/session.js'), { attach } = await import('../lib/live.js'), { MemoryBus, RedisBus } = await import('../lib/bus.js'), { Hub } = await import('../lib/hub.js'), me = (await import('../api/me.js')).default, login = (await import('../api/login.js')).default;
+const { newSession, verifyGoogle } = await import('../lib/session.js'), { attach } = await import('../lib/live.js'), { MemoryBus, PostgresBus } = await import('../lib/bus.js'), { Hub } = await import('../lib/hub.js'), me = (await import('../api/me.js')).default, login = (await import('../api/login.js')).default;
 const wait = ms => new Promise(r => setTimeout(r, ms)), up = async f => { const s = http.createServer(f); s.listen(0); await once(s, 'listening'); return s; }, cookieFor = id => newSession({ id, name: 'T' }).split(';')[0];
 const stops = []; const cs = await certs(4599); stops.push(() => cs.close());
 test.after(() => { for (const f of stops) f(); setTimeout(() => process.exit(), 50).unref(); });
@@ -25,9 +25,9 @@ class Driver { // a bare player
 }
 async function copy(bus, opt) { const s = await up(); const { WebSocketServer } = await import('ws'), { session } = await import('../lib/session.js'), h = new Hub(bus, { grace: 300, beat: 400, ...opt }), w = new WebSocketServer({ server: s }); w.on('connection', (x, q) => h.open(x, session(q), new URL(q.url, 'http://x').searchParams.get('resume'))); stops.push(() => { h.stop(); for (const c of w.clients) c.terminate(); s.close(); }); return { port: s.address().port, h }; }
 const buses = { memory: async () => { const shared = { subs: new Map(), hash: new Map() }; return [new MemoryBus(shared), new MemoryBus(shared)]; } };
-if (process.env.TEST_REDIS_URL) buses.redis = async () => { const b = [await RedisBus.open(process.env.TEST_REDIS_URL), await RedisBus.open(process.env.TEST_REDIS_URL)]; stops.push(() => b.forEach(x => { x.c.destroy(); x.sub.destroy(); })); return b; };
+if (process.env.TEST_DATABASE_URL) buses.postgres = async () => { const b = [await PostgresBus.open(process.env.TEST_DATABASE_URL), await PostgresBus.open(process.env.TEST_DATABASE_URL)]; stops.push(() => b.forEach(x => x.close())); return b; };
 for (const [kind, make] of Object.entries(buses)) test('two copies of the server act as one, ' + kind, async () => {
-  const [b1, b2] = await make(), A = await copy(b1), B = await copy(b2), L = 'lobby', R = 'race-' + (kind === 'redis' ? 'abcd' : 'wxyz');
+  const [b1, b2] = await make(), A = await copy(b1), B = await copy(b2), L = 'lobby', R = 'race-' + (kind === 'postgres' ? 'abcd' : 'wxyz');
   const a = await new Driver(A.port, 'u1').hi(), b = await new Driver(B.port, 'u2').hi(); a.say({ t: 'join', r: L, p: { n: 'Ada', c: 1 } }); await wait(80); b.say({ t: 'join', r: L, p: { n: 'Bo<b>', c: 2 } }); await wait(120);
   assert.equal(a.rooms[L][b.id].n, 'Bob', 'names are cleaned, and seen across copies'); assert.equal(b.rooms[L][a.id].n, 'Ada');
   a.say({ t: 'join', r: R, p: { n: 'Ada', h: true, cfg: { t: 2 } } }); await wait(80); b.say({ t: 'join', r: R, p: { n: 'Bo', h: true, cfg: { t: 5 }, race: { id: 'cheat' } } }); await wait(120);
@@ -44,6 +44,11 @@ test('positions are bundled between servers', async () => {
   const A = await copy(b1), B = await copy(new MemoryBus(shared)), ps = [await new Driver(A.port, 'm1').hi(), await new Driver(A.port, 'm2').hi(), await new Driver(A.port, 'm3').hi()], far = await new Driver(B.port, 'm4').hi(), R = 'race-mmmm'; for (const p of [...ps, far]) { p.say({ t: 'join', r: R, p: { n: 'x' } }); await wait(40); }
   for (let i = 1; i <= 20; i++) { for (const p of ps) p.say({ t: 'set', r: R, p: { s: { a: [i] } } }); await wait(50); } await wait(200);
   for (const p of ps) assert.deepEqual(far.rooms[R][p.id].s.a, [20]); assert.ok(sent <= 13, sent + ' messages for 60 updates');
+});
+if (process.env.TEST_DATABASE_URL) test('a lost database connection heals', async () => {
+  const b1 = await PostgresBus.open(process.env.TEST_DATABASE_URL), b2 = await PostgresBus.open(process.env.TEST_DATABASE_URL), A = await copy(b1, { beat: 2000 }), B = await copy(b2, { beat: 2000 }), R = 'race-heal'; stops.push(() => { b1.close(); b2.close(); });
+  const a = await new Driver(A.port, 'h1').hi(); a.say({ t: 'join', r: R, p: { n: 'Ada' } }); await wait(200); const cut = await b1.pool.query("select pg_terminate_backend(pid) from pg_stat_activity where query ilike 'listen%' and pid <> pg_backend_pid()"); assert.ok(cut.rowCount >= 1);
+  const b = await new Driver(B.port, 'h2').hi(); b.say({ t: 'join', r: R, p: { n: 'Bo' } }); await wait(1500); assert.equal(a.rooms[R][b.id]?.n, 'Bo', 'the join during the gap is found'); b.say({ t: 'set', r: R, p: { s: { a: [9] } } }); await wait(300); assert.deepEqual(a.rooms[R][b.id].s.a, [9]);
 });
 test('the live connection needs a session and our own page', async () => {
   const s = await up(); const { ready } = attach(s); stops.push(async () => { (await ready()).stop(); s.close(); }); const p = s.address().port, tryIt = headers => new Promise(ok => { const w = new WebSocket(`ws://localhost:${p}/api/ws`, { headers }); w.on('open', () => { ok(101); w.terminate(); }); w.on('unexpected-response', (q, r) => ok(r.statusCode)); w.on('error', () => {}); });

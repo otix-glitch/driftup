@@ -11,7 +11,8 @@
     "test": "node --test"
   },
   "dependencies": {
-    "redis": "^6.4.0",
+    "@vercel/functions": "^4.0.8",
+    "pg": "^8.23.1",
     "ws": "^8.23.4"
   }
 }
