@@ -156,4 +156,30 @@ table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:ta
 @media(max-width:800px){.parts{grid-column:1/-1;grid-template-columns:1fr 1fr}#panel .part{padding:7px 9px;gap:4px 8px}.pn small{display:block;margin:0}.part .coins,.full{font-size:15px}}
 @media(min-width:801px){.g-info:has(.parts)~.g-arrow.l{left:350px}}@media(min-width:801px) and (max-width:1080px){.g-info:has(.parts)~.g-arrow.l{left:290px}}
 @media(max-width:800px){#panel .modes button:last-child{grid-column:1/-1}}
-.gsi{color-scheme:light}
+
+/* the way in: sign-in first. Google's button sits in a frame with a white margin, trimmed here */
+.gsi iframe{clip-path:inset(2px 10px round 4px)}
+#intro.gated{cursor:default}#gate{display:grid;justify-items:center;gap:16px;max-width:360px;text-align:center}#gate[hidden]{display:none}#gate p{margin:0;color:#dfe6f7;font-size:17px;text-wrap:balance}#gate .note{font-size:15px}#gate .gsi{width:320px;justify-items:center}
+#guest{border:0;background:none;color:#fff;font:600 17px/1.2 var(--body,inherit);min-height:44px;padding:0 16px;text-decoration:underline;text-underline-offset:5px;cursor:pointer}#guest:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.gated .title{gap:24px}.gated .title .brand{--size:clamp(52px,9vw,120px)}
+/* a race opens on black, with the name of the place */
+#opening{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}#opening[hidden]{display:none}#opening i{position:absolute;inset:0;background:#04060d;opacity:1}#opening.on i{opacity:0;transition:opacity 1.7s cubic-bezier(.4,0,.5,1) .15s}
+#place{position:absolute;left:clamp(20px,6vw,96px);bottom:clamp(110px,17vh,180px);display:grid;gap:8px;opacity:0;transform:translateX(-46px);color:#fff}
+#place strong{font:italic 700 clamp(54px,10.5vw,148px)/.88 var(--head);text-transform:uppercase;text-shadow:0 6px 30px rgb(0 0 0/.55)}#place span{justify-self:start;background:var(--red);padding:6px 16px 7px;font:italic 700 clamp(20px,2.4vw,32px)/1 var(--head)}
+#opening.on #place{animation:place 3.7s both}@keyframes place{0%{opacity:0;transform:translateX(-46px)}16%{opacity:1;transform:none}78%{opacity:1;transform:translateX(10px)}100%{opacity:0;transform:translateX(70px)}}
+.hud{transition:opacity .35s}.opens .hud{opacity:0}.opens #menu{visibility:hidden}
+@media(prefers-reduced-motion:reduce){@keyframes place{0%,100%{opacity:0;transform:none}16%,78%{opacity:1;transform:none}}}
+/* phones, always sideways: short and wide */
+.opens #touch{display:none!important}
+@media(max-height:500px) and (min-width:801px){
+#panel[data-screen=career]{gap:9px;padding:10px 22px}.c-top h1{font-size:32px}.c-purse{font-size:23px}.c-purse .purse{font-size:23px}.c-seasons{grid-template-columns:repeat(6,minmax(0,1fr))}#panel .c-seasons button{padding:7px 9px}.c-seasons b{font-size:17px}.c-seasons small,.c-seasons span{font-size:12px}
+.c-events{grid-template-columns:repeat(5,minmax(0,1fr))}#panel .c-events button{min-height:148px;padding:10px 11px;gap:5px}.c-events b{font-size:21px}.c-events .coins{font-size:17px}
+.g-top{top:10px}.g-top h1{font-size:27px}.g-top .purse{font-size:22px}.g-info{top:50px;left:22px;width:262px;gap:6px;grid-template-columns:1fr auto;align-items:center}.g-info>*{grid-column:1/-1}.g-info .g-name{grid-column:1;gap:8px}.g-info .g-rank{grid-column:2;transform:scale(.8);transform-origin:right}.g-logo{width:36px;height:36px}.g-name h2{font-size:28px}.g-name small{display:none}.g-info .stat{font-size:13px}
+.parts{gap:4px}#panel .part{padding:5px 9px;gap:3px 10px}.pn{font-size:13px}.pn small{font-size:12px}.part .coins,.full{font-size:16px}.pips i{height:5px}
+.g-side{top:12px;right:22px;width:190px;gap:7px}.g-side .label{display:none}#panel .g-side .swatches button{min-height:32px}.g-side .swatches{gap:6px}#panel .drivers-pick button{padding:4px 7px;min-height:34px;font-size:14px}.drivers-pick i{width:17px;height:20px}
+#panel .g-arrow{top:46%;width:46px;height:62px}.g-info~.g-arrow.l,.g-info:has(.parts)~.g-arrow.l{left:302px}.g-info~.g-arrow.r{right:22px}
+.g-low{padding:4px 22px 9px;gap:12px}.strip canvas{width:84px;height:45px}#panel .strip button{width:98px;padding-block:4px}.strip span{font-size:14px}.strip small,.strip .coins{font-size:12px;margin-top:1px}#panel .g-go{min-height:46px;font-size:21px;margin-bottom:4px}
+.card{padding:18px 24px;gap:8px;max-height:94vh;overflow-y:auto}.prize>.stars{font-size:36px}.card h2{font-size:30px}.rows{font-size:15px}.rows div{padding:3px 0}.prize .did{font-size:21px}
+.gated .title{gap:13px}.gated .title .brand{--size:56px}#gate{gap:9px}#gate p{font-size:15px}#guest{min-height:36px}
+#place{bottom:74px}
+}
