@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="driftup-server" content="1"><title>DriftUp</title>
+<meta name="claude:search" content="DriftUp by OTIX Games is a 3D arcade car racing and stunt game played in the browser. Pick one of 13 vehicles, from supercars to a superbike and a keke. Six tracks of 4 to 5 km with under roads you can turn off into cross a harbour town, a sunset coast, red desert, canyon, snow pass and glacier, with ramps, forks and tunnels. Four modes: a career with coins, cars and upgrades, time trial against your ghost, online races for up to eight drivers, and the Gauntlet, a three-life run that keeps getting faster. Drift for nitro, flip and roll off ramps, and smash through crates.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body class="arriving">
+<canvas id="view"></canvas>
+<div id="huds"></div>
+<main id="panel"></main>
+<div id="intro" data-step="studio" role="dialog" aria-label="DriftUp">
+  <div class="studio"><svg class="otix-mark" viewBox="0 0 200 200" aria-hidden="true"><g class="tread"><circle cx="100" cy="100" r="88" pathLength="96"/></g><circle class="ring" cx="100" cy="100" r="70" pathLength="100"/><path class="x1" d="M66 62h22l46 76h-22z"/><path class="x2" d="M134 62h-22L66 138h22z"/></svg><p class="otix">OTIX <b>GAMES</b></p></div>
+  <div class="title"><div class="brand"></div><div class="load"><i id="bar"></i></div><p id="loading" role="status">Loading</p><button type="button" id="start" hidden></button></div>
+</div>
+
+<button id="menu" type="button" aria-label="Pause">II</button>
+<div id="touch" aria-label="Driving controls"><div><button data-k="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M16 4 7 12l9 8z"/></svg></button><button data-k="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m8 4 9 8-9 8z"/></svg></button></div><div><button data-k="brake">Brake</button><button data-k="drift">Drift</button><button data-k="nitro" class="n">Nitro</button></div></div>
+<div id="pause" class="over" role="dialog" aria-label="Paused" hidden></div><div id="results" class="over" role="dialog" aria-label="Results" hidden></div>
+<template id="hud"><section class="hud">
+  <div class="tl"><div class="place"><span class="pos"></span><span class="suf"></span></div><div class="laps">Lap <b class="lap"></b><b class="ltotal"></b></div></div>
+  <div class="tr"><div class="time"></div><div class="best"></div></div>
+  <canvas class="map" width="300" height="300"></canvas><div class="tags" aria-hidden="true"></div><div class="feed" aria-hidden="true"></div>
+  <div class="tc"><div class="speed"><span class="spd"></span><small>km/h</small></div><svg class="nitro" viewBox="0 0 300 46" aria-hidden="true"><path class="rail" d="M10 8Q150 46 290 8"/><path class="fill" pathLength="100" d="M10 8Q150 46 290 8"/></svg><div class="goal" hidden></div></div>
+  <div class="wreck"><canvas aria-hidden="true"></canvas><strong>Wrecked</strong></div><div class="flash" role="status"></div><div class="wrong" hidden>Wrong way</div><div class="count"></div>
+</section></template>
+<script src="vendor/three.min.js"></script>
+<script src="cascades.js"></script><script src="GLTFLoader.js"></script><script src="assets.js"></script><script src="world.js"></script><script src="ripples.js"></script><script src="mirror.js"></script><script src="parallax.js"></script><script src="under.js"></script><script src="stunts.js"></script><script src="obstacles.js"></script><script src="post.js"></script><script src="lod.js"></script><script src="scenery.js"></script><script src="cars.js"></script><script src="driver.js"></script><script src="vehicles.js"></script><script src="garage.js"></script><script src="sound.js"></script><script src="career.js"></script><script src="net.js"></script><script src="main.js"></script>
+</body></html>

@@ -1,0 +1,24 @@
+# DriftUp
+
+A 3D arcade racer by OTIX Games: career, time trial, online races and the Gauntlet.
+
+- `public/` is the game. `api/` and `lib/` are the server for sign-in and online races.
+- `npm install`, then `npm run dev`, opens it on http://localhost:3000. `npm test` checks the server.
+
+## Settings (Vercel → Project → Settings → Environment Variables)
+
+| Name | What it is |
+|---|---|
+| `GOOGLE_CLIENT_ID` | The Web application client ID from Google Cloud. Not secret. |
+| `SESSION_SECRET` | At least 32 random characters. Keeps sign-ins genuine. Secret. |
+| `REDIS_URL` | A Redis database, so everyone meets even when Vercel runs several copies of the server. Secret. |
+
+Without the first two, online shows "not set up yet" and everything else works. Without `REDIS_URL`, players can sometimes land on different copies and not see each other.
+
+In Google Cloud, add the site's address (for example `https://your-site.vercel.app`) under **Authorized JavaScript origins**. No redirect address or client secret is needed.
+
+## What is stored
+
+No accounts and no email addresses. A signed cookie holds a first name and a one-way tag for 14 days. Who is online lives in memory and Redis and disappears a few minutes after they leave.
+
+See `CREDITS.md` for the makers of the models, music and sounds. Car makers' names and emblems belong to them.

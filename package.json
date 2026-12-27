@@ -1,0 +1,17 @@
+{
+  "name": "driftup",
+  "private": true,
+  "type": "module",
+  "description": "DriftUp by OTIX Games: a 3D arcade racer with online races",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "redis": "^6.4.0",
+    "ws": "^8.23.4"
+  }
+}
