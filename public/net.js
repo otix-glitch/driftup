@@ -46,7 +46,7 @@ function listen() {
 async function netInit() {
   NET.online = []; NET.user = null; NET.google = null;
   if (SITE) { try { const early = self.ME; self.ME = null; const q = await (early || fetch('/api/me').then(r => r.json())); try { q.user ? localStorage.setItem('riviera.signed', '1') : localStorage.removeItem('riviera.signed'); } catch {} NET.user = q.user; NET.google = q.clientId ? { id: q.clientId, nonce: q.nonce } : null; NET.why = ''; } catch { NET.why = 'The race server can’t be reached. Check your connection and try again.'; }
-    if (NET.user) { NET.api = serverRooms(c => { NET.api = null; NET.online = []; if (c === 4003) NET.why = 'DriftUp is open in too many tabs. Close one and reload.'; else if (c === 4401) netInit(); else NET.why = 'You’re playing online in another tab.'; NET.onOpen({}); }); listen(); } }
+    if (NET.user) { NET.api = serverRooms(c => { NET.api = null; NET.online = []; if (c === 4003) NET.why = 'Drift Up is open in too many tabs. Close one and reload.'; else if (c === 4401) netInit(); else NET.why = 'You’re playing online in another tab.'; NET.onOpen({}); }); listen(); } }
   else { try { NET.api = await (self.claude?.use?.('room') ?? null); } catch { NET.api = null; } if (NET.api) listen(); }
   NET.ready = true; NET.onUser?.(); NET.onOpen({});
 }

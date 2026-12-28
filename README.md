@@ -1,4 +1,4 @@
-# DriftUp
+# Drift Up: Real 3D Racing
 
 A 3D arcade racer by OTIX Games: career, time trial, online races and the Gauntlet.
 

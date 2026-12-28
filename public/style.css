@@ -275,3 +275,6 @@ table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:ta
 #panel .p-cards .locked .pic .vs{opacity:.8}.locked .pic{isolation:isolate}#panel .p-cards .locked .pic{--k:1}#panel[data-screen=event]>.pic{border-radius:8px;flex:none}#panel[data-screen=event]>.pic .vs{left:5%;right:5%}
 @media(max-width:800px){.p-cards,.p-cards.tours{grid-template-columns:repeat(2,minmax(0,1fr))}#panel[data-screen=career],#panel[data-screen=tour]{padding:14px 14px 20px}}
 @media(max-height:500px) and (min-width:801px){.p-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#panel[data-screen=career],#panel[data-screen=tour]{padding:14px 20px 18px}.words{padding:7px 10px 9px;gap:3px}.words b,.tours .words b{font-size:18px}.words small,.words>span{font-size:12px}.pic .num,.pic .cls{font-size:18px}.pic .kind{font-size:11px}.vs b{font-size:16px!important}.words .stars{font-size:15px}.words .coins{font-size:14px}}
+
+#panel .brand img{display:block;width:min(560px,46vw,78vh);height:auto}@media(max-height:560px){#panel[data-screen=home] .brand img{width:min(300px,38vw)}}@media(max-width:800px) and (min-height:561px){#panel .brand img{width:min(420px,80vw)}}
+.modes svg{width:32px!important;height:32px!important;right:10px!important;top:9px!important}

@@ -2,7 +2,7 @@
   "name": "driftup",
   "private": true,
   "type": "module",
-  "description": "DriftUp by OTIX Games: a 3D arcade racer with online races",
+  "description": "Drift Up: Real 3D Racing, by OTIX Games: a 3D arcade racer with online races",
   "engines": {
     "node": ">=22"
   },

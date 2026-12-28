@@ -47,7 +47,7 @@ three.js r128 and GLTFLoader.js, MIT.
 
 ## Cars, logos and loading pictures
 - 87 more vehicles are built by factory.js from our own measurements and drawings. They are not scans or makers' models. Their badges are plain monograms.
-- The OTIX Games and DriftUp lettering (Barlow Condensed, OFL) and the loading pictures were made for this game; the pictures are taken inside it.
+- The OTIX Games and Drift Up lettering (Barlow Condensed, OFL) and the loading pictures were made for this game; the pictures are taken inside it.
 
 ## Music (changed: shortened and looped)
 - "Lagos Hustle", "One Night In Africa", "Bright Tenement Skyline", "Coral Flyby", "Long Way To Kunming", "Hardcore Orchestral Dubstep" by John Bartmann, CC0.
