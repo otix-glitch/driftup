@@ -28,11 +28,13 @@ import android.widget.FrameLayout;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CredentialOption;
 import androidx.credentials.CustomCredential;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import java.io.IOException;
@@ -104,16 +106,26 @@ public class MainActivity extends Activity {
 
     /** What the game may ask the phone to do. */
     private class Bridge {
-        @JavascriptInterface public void signIn(String client, String nonce) { runOnUiThread(() -> {
-            GetCredentialRequest q = new GetCredentialRequest.Builder().addCredentialOption(new GetSignInWithGoogleOption.Builder(client).setNonce(nonce).build()).build();
-            CredentialManager.create(MainActivity.this).getCredentialAsync(MainActivity.this, q, new CancellationSignal(), getMainExecutor2(), new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+        @JavascriptInterface public void signIn(String client, String nonce) { runOnUiThread(() -> ask(client, nonce, false, "")); }
+    }
+
+    /** Google's sign-in window first; if this phone can't show it, its plain account list. Failures are told in Google's own words. */
+    private void ask(String client, String nonce, boolean list, String before) {
+        CredentialOption o = list ? new GetGoogleIdOption.Builder().setServerClientId(client).setNonce(nonce).setFilterByAuthorizedAccounts(false).setAutoSelectEnabled(false).build() : new GetSignInWithGoogleOption.Builder(client).setNonce(nonce).build();
+        try {
+            CredentialManager.create(this).getCredentialAsync(this, new GetCredentialRequest.Builder().addCredentialOption(o).build(), new CancellationSignal(), getMainExecutor2(), new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
                 @Override public void onResult(GetCredentialResponse r) {
-                    Credential c = r.getCredential(); String token = null;
-                    if (c instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) try { token = GoogleIdTokenCredential.createFrom(c.getData()).getIdToken(); } catch (RuntimeException ignored) { }
-                    answer(token, token == null ? "failed" : "");
+                    Credential c = r.getCredential(); String token = null, why = "answer " + c.getType();
+                    if (c instanceof CustomCredential && (GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType()) || GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_SIWG_CREDENTIAL.equals(c.getType()))) try { token = GoogleIdTokenCredential.createFrom(c.getData()).getIdToken(); } catch (RuntimeException e) { why = "unreadable answer"; }
+                    answer(token, token == null ? why : "");
                 }
-                @Override public void onError(GetCredentialException e) { answer(null, e instanceof GetCredentialCancellationException ? "cancelled" : "failed"); }
-            }); }); }
+                @Override public void onError(GetCredentialException e) {
+                    String m = String.valueOf(e.getMessage()), why = before + (list ? " / " : "") + e.getClass().getSimpleName().replace("GetCredential", "").replace("Exception", "") + ": " + m;
+                    if (e instanceof GetCredentialCancellationException && !m.contains("[")) answer(null, list ? why : "cancelled"); // closed by the player
+                    else if (!list) ask(client, nonce, true, why); else answer(null, why);
+                }
+            });
+        } catch (RuntimeException e) { if (!list) ask(client, nonce, true, e.getClass().getSimpleName()); else answer(null, before + " / " + e.getClass().getSimpleName()); }
     }
     private java.util.concurrent.Executor getMainExecutor2() { return r -> runOnUiThread(r); }
     private void answer(String token, String why) { if (web != null) web.evaluateJavascript("self.driftSignedIn&&driftSignedIn(" + (token == null ? "null" : JSONObject.quote(token)) + "," + JSONObject.quote(why) + ")", null); }

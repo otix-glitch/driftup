@@ -280,3 +280,4 @@ table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:ta
 .modes svg{width:32px!important;height:32px!important;right:10px!important;top:9px!important}
 
 .appsign{display:block;margin:auto;min-width:280px;min-height:46px;border-radius:23px;background:#fff!important;color:#1f1f1f!important;font:600 17px var(--body,sans-serif)}
+.gsi .why{margin:8px auto 0;max-width:46ch;font-size:13px;line-height:1.35;overflow-wrap:anywhere;text-align:center}
