@@ -30,12 +30,25 @@ const TRACKS = [
   { id: 'glacier', biome: 'alpine', name: 'Golden glacier', note: 'The longest road, high and wide open', seed: 51,
     pts: [[0,0,2],[0,140,2],[132,195,4],[108,448,7],[174,482,13],[387,805,19],[466,710,20],[493,229,17],[596,183,17],[872,181,22],[915,-81,28],[757,-291,27],[677,-639,20],[450,-500,12],[347,-539,8],[205,-524,7],[235,-199,5],[0,-150,2]],
     look: { sky: ['#5b8fc4', '#f3e7ea'], ground: ['#f4f7fb', '#dfe9f3'], far: '#b9cadb', verge: '#e9f0f7', road: '#59616e', kerb: ['#d8302f', '#ffffff'], wall: ['#25406b', '#ffc93c'], fog: '#e6e8f0', sun: '#fff0e4', light: 0.62, amb: 0.55, tree: 'pine' } },
+  // places of the world
+  { id: 'lagos', biome: 'harbour', sky: 'harbour', name: 'Lagos', note: 'Over the Lekki-Ikoyi bridge to the National Theatre', seed: 61, bridge: 'cable', place: { marks: ['theatre'], towers: 90, glass: .4, city: .3 }, pts: [[0,0,2],[0,140,2],[155,243,4],[167,539,6],[264,860,9],[423,747,10],[544,609,9],[761,673,11],[781,453,15],[693,159,21],[730,28,23],[883,-222,20],[712,-367,14],[560,-281,10],[492,-326,10],[382,-459,10],[197,-720,9],[96,-696,6],[147,-228,4],[0,-150,2]] },
+  { id: 'paris', biome: 'harbour', sky: 'port', name: 'Paris', note: 'Through the arch, straight at the Eiffel Tower', seed: 62, place: { marks: ['eiffel'], gates: [['arc', 1]], towers: 120, glass: 0, city: .25 }, pts: [[0,0,2],[0,140,2],[37,267,4],[65,630,6],[273,592,7],[465,601,7],[586,397,9],[877,469,13],[842,119,16],[881,-73,15],[657,-221,10],[666,-585,8],[429,-563,8],[280,-705,8],[107,-484,6],[162,-159,4],[0,-150,2]] },
+  { id: 'newyork', biome: 'harbour', sky: 'harbour', name: 'New York', note: 'Brooklyn Bridge, Liberty and the skyline', seed: 63, bridge: 'brooklyn', place: { marks: ['empire', 'liberty'], towers: 230, glass: .45, city: .12 }, pts: [[0,0,2],[0,140,2],[229,242,4],[56,709,5],[312,775,6],[424,574,10],[598,555,15],[668,439,20],[877,346,20],[898,77,17],[765,-43,14],[892,-369,15],[778,-557,18],[587,-784,19],[510,-904,17],[280,-774,11],[237,-459,7],[111,-328,4],[131,-186,3],[0,-150,2]] },
+  { id: 'london', biome: 'harbour', sky: 'port', name: 'London', note: 'Tower Bridge, then past Big Ben', seed: 64, bridge: 'tower', place: { marks: ['bigben'], towers: 110, glass: .2, city: .3 }, pts: [[0,0,2],[0,140,2],[219,164,5],[131,556,6],[315,642,7],[443,670,9],[516,348,14],[856,419,19],[891,217,17],[979,-111,12],[607,-171,10],[667,-497,11],[468,-504,10],[270,-597,7],[170,-422,4],[0,-150,2]] },
+  { id: 'cairo', biome: 'dunes', sky: 'dunes', name: 'Cairo', note: 'Flat out beside the pyramids', seed: 65, place: { marks: ['pyramids'], gates: [['obelisks', 3]], towers: 8, glass: 0 }, pts: [[0,0,2],[0,140,2],[-55,437,3],[184,415,4],[310,529,7],[413,505,10],[541,812,11],[709,690,10],[690,342,10],[892,225,12],[645,1,15],[703,-149,18],[827,-460,16],[632,-516,12],[593,-862,8],[364,-853,6],[333,-511,6],[212,-357,5],[224,-218,4],[0,-150,2]] },
+  { id: 'rome', biome: 'harbour', sky: 'port', name: 'Rome', note: 'Arches, columns and the Colosseum', seed: 66, place: { marks: ['colosseum'], gates: [['roman', 2]], towers: 12, glass: 0 }, pts: [[0,0,2],[0,140,2],[162,195,5],[129,462,8],[338,753,9],[523,691,9],[521,249,12],[733,263,18],[971,-17,20],[765,-296,16],[712,-623,11],[442,-538,9],[320,-571,9],[220,-354,8],[179,-160,4],[0,-150,2]] },
+  { id: 'dubai', biome: 'dunes', sky: 'canyon', name: 'Dubai', note: 'Glass towers rising out of the sand', seed: 67, place: { marks: ['burj', 'sail'], towers: 150, glass: 1, city: .3 }, pts: [[0,0,2],[0,140,2],[195,181,3],[69,518,4],[261,788,5],[452,860,6],[502,346,9],[609,348,13],[883,207,13],[872,-62,11],[647,-146,8],[843,-547,8],[581,-757,9],[401,-419,9],[266,-504,7],[56,-542,4],[31,-301,3],[0,-150,2]] },
+  { id: 'tokyo', biome: 'harbour', sky: 'port', name: 'Tokyo', note: 'Red gates, the pagoda and the tower', seed: 68, place: { marks: ['tokyoTower', 'pagoda'], gates: [['torii', 3]], towers: 190, glass: .55, city: .2 }, pts: [[0,0,2],[0,140,2],[116,158,4],[181,276,8],[263,480,11],[406,589,12],[618,639,11],[613,277,13],[872,274,19],[795,42,22],[650,-103,19],[603,-317,13],[607,-698,9],[342,-867,8],[344,-282,7],[51,-426,5],[0,-150,2]] },
+  { id: 'sanfran', biome: 'harbour', sky: 'harbour', name: 'San Francisco', note: 'Across the Golden Gate and over the hills', seed: 69, bridge: 'golden', place: { towers: 90, glass: .35, city: .5 }, pts: [[0,0,2],[0,140,2],[137,203,4],[126,419,7],[128,756,14],[348,751,20],[460,462,22],[704,507,19],[697,308,17],[661,48,22],[869,-66,29],[822,-300,29],[763,-596,22],[560,-604,13],[382,-626,9],[292,-384,7],[7,-533,5],[0,-150,2]] },
+  { id: 'rio', biome: 'harbour', sky: 'harbour', name: 'Rio de Janeiro', note: 'Coast road under Christ the Redeemer', seed: 70, place: { marks: ['christ'], towers: 90, glass: .3, city: .6 }, pts: [[0,0,2],[0,140,2],[191,154,4],[49,739,7],[245,733,13],[441,501,21],[714,729,25],[878,462,21],[845,152,18],[862,-43,21],[697,-243,27],[599,-396,27],[407,-287,19],[209,-631,10],[52,-633,6],[115,-225,5],[0,-150,2]] },
 ];
+for (const t of TRACKS) t.look ||= { ...TRACKS.find(o => o.id === t.sky).look };
+const SPREAD = 1.95; // how far the drawn shape of a road is stretched: a lap is 6 to 9 km
 
 function sampleTrack(def) {
   if (def.t) return def.t;
-  const curve = new THREE.CatmullRomCurve3(def.pts.map(p => new THREE.Vector3(p[0] * 1.22, p[2] * 1.12, p[1] * 1.22)), true, 'centripetal');
-  curve.arcLengthDivisions = 2000;
+  const curve = new THREE.CatmullRomCurve3(def.pts.map(p => new THREE.Vector3(p[0] * SPREAD, p[2] * 1.45, p[1] * SPREAD)), true, 'centripetal');
+  curve.arcLengthDivisions = 4000;
   const len = curve.getLength(), n = Math.round(len / 2), P = curve.getSpacedPoints(n);
   const t = { n, len, step: len / n, x: [], y: [], z: [], tx: [], tz: [], k: [], line: [] };
   for (let i = 0; i < n; i++) { t.x.push(P[i].x); t.y.push(P[i].y); t.z.push(P[i].z); }
@@ -46,7 +59,7 @@ function sampleTrack(def) {
   }
   for (let i = 0; i < n; i++) t.k.push(wrapAngle(h[(i + 3) % n] - h[mod(i - 3, n)]) / (6 * t.step)); // negative = right-hander
   for (let i = 0; i < n; i++) { let s = 0; for (let j = -12; j <= 12; j++) s += t.k[mod(i + j, n)]; t.line.push(clamp(-s / 25 * 320, -6.6, 6.6)); }
-  layUnder(t); layStunts(t, def.seed); layObstacles(t, def.seed, def.biome);
+  layUnder(t); layBridge(t, def); layStunts(t, def.seed); layObstacles(t, def.seed, def.biome);
   return def.t = t;
 }
 
@@ -69,8 +82,8 @@ function trackPoint(t, i, off) {
 }
 function trackPath(t) { // SVG path and viewBox for a map
   let d = '', x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
-  for (let i = 0; i < t.n; i += 4) { const x = -t.x[i], z = -t.z[i]; d += (i ? 'L' : 'M') + x.toFixed(0) + ' ' + z.toFixed(0); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-  return { d: d + 'Z', box: [x0 - 30, z0 - 30, x1 - x0 + 60, z1 - z0 + 60] };
+  for (let i = 0; i < t.n; i += 8) { const x = -t.x[i], z = -t.z[i]; d += (i ? 'L' : 'M') + x.toFixed(0) + ' ' + z.toFixed(0); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  return { d: d + 'Z', box: [x0 - 50, z0 - 50, x1 - x0 + 100, z1 - z0 + 100] };
 }
 
 const lam = (o) => new THREE.MeshLambertMaterial(o);

@@ -11,7 +11,7 @@ function layObstacles(t, seed, biome) {
   const inTunnel = i => t.tunnel && mod(i, n) > t.tunnel.a - 6 && mod(i, n) < t.tunnel.b + 6;
   // canyon wall height, for each side and sample
   t.cliff = [-1, 1].map((s, w) => { const h = []; for (let i = 0; i < n; i++) { const p = trackPoint(t, i, s * 30), j = i, wave = Math.sin(j / n * 6.283 * Math.round(5 * long) + w * 2.6 + seed) + .55 * Math.sin(j / n * 6.283 * Math.round(11 * long) + w * 4.1); let H = smooth(-.15, .7, wave) * (19 + 9 * Math.sin(j * .11 + w));
-      const start = Math.min(smooth(26, 44, j), smooth(26, 46, n - j)); H *= start; if (sea && p.x < 12) H = 0; // keep the harbour's sea view
+      const start = Math.min(smooth(26, 44, j), smooth(26, 46, n - j)); H *= start * (t.calm ?? 1); if (sea && p.x < 12) H = 0; // keep the harbour's sea view
       if (Math.sign(t.k[i]) !== s && Math.abs(t.k[i]) > .001) H *= smooth(24, 46, .8 / Math.abs(t.k[i])); // no room inside tight bends
       if (t.tunnel) { const d = Math.max(t.tunnel.a - i, i - t.tunnel.b, 0); H = Math.max(H, 27 * (1 - smooth(4, 20, d))); } h.push(H); }
     return h.map((_, i) => { let v = 0; for (let j = -5; j <= 5; j++) v += h[mod(i + j, n)]; return t.busy(i, 14) ? 0 : v / 11; }); });

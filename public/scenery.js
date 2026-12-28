@@ -12,11 +12,12 @@ Object.assign(SCAN_LOOKS, {
   canyon: { ...SCAN_LOOKS.dunes, fog: '#d3a9b0', near: 150, far: 1300, light: 1.1, amb: .54, sun3: [80, 46, 78], sunU: .598, sunCol: '#ffbfa6', rays: .7, tint: '#ffe6e0' },
   glacier: { ...SCAN_LOOKS.alpine, fog: '#d8cbb6', near: 170, far: 1300, light: .95, amb: .48, sun3: [82, 48, 66], sunU: .596, sunCol: '#ffd9a0', rays: .65, wet: 1.05 },
 });
+for (const [id, sky, o] of [['lagos', 'harbour', { fog: '#dcdccf', sunCol: '#fff0d0', land: .35 }], ['paris', 'port', { land: .3 }], ['newyork', 'harbour', { fog: '#cfd8e2', land: .3 }], ['london', 'port', { fog: '#c3c2cc', light: 1.02, amb: .54, land: .3 }], ['cairo', 'dunes', { land: .3 }], ['rome', 'port', { land: .45 }], ['dubai', 'canyon', { land: .25 }], ['tokyo', 'port', { fog: '#ccaeb8', land: .4 }], ['sanfran', 'harbour', { fog: '#d9e0e4', land: .8 }], ['rio', 'harbour', { land: 1 }]]) SCAN_LOOKS[id] = { ...SCAN_LOOKS[sky], ...o, sky };
 const scanTex = n => ASSETS.scan.tex[n];
 const keep = m => { m.userData.keepMap = true; return m; };
 
 function skyDome(id, radius) { // the photo covers from straight up to just under the horizon
-  const L = SCAN_LOOKS[id], m = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 24, 0, Math.PI * 2, 0, Math.PI * .53), new THREE.MeshBasicMaterial({ map: scanTex('sky-' + id), side: THREE.BackSide, fog: false, depthWrite: false }));
+  const L = SCAN_LOOKS[id], m = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 24, 0, Math.PI * 2, 0, Math.PI * .53), new THREE.MeshBasicMaterial({ map: scanTex('sky-' + (L.sky || id)), side: THREE.BackSide, fog: false, depthWrite: false }));
   const a = L.sunU * Math.PI * 2; m.rotation.y = Math.atan2(L.sun3[0], L.sun3[2]) - Math.atan2(-Math.cos(a), Math.sin(a)); m.renderOrder = 3; return keep(m); // photo's sun lines up with the light
 }
 
@@ -52,35 +53,35 @@ function groundMaterial(L, sea, bare = false) { // bare: rock all over, for the 
 }
 
 function buildScannedWorld(def) {
-  const t = sampleTrack(def), L = SCAN_LOOKS[def.id], R = rng(def.seed * 97), g = new THREE.Group(), A = ASSETS.scan, sea = def.biome === 'harbour', H = A.hills[def.biome], long = clamp(t.len / 1800, 1, 2.2), flip = def.id !== def.biome && !sea;
+  const t = sampleTrack(def), L = SCAN_LOOKS[def.id], R = rng(def.seed * 97), g = new THREE.Group(), A = ASSETS.scan, sea = def.biome === 'harbour', H0 = A.hills[def.biome], WIDE = SPREAD / 1.22, H = { ...H0, size: H0.size * WIDE, cx: H0.cx * WIDE, cz: H0.cz * WIDE }, long = clamp(t.len / 1800, 1, 3), flip = def.id !== def.biome && !sea;
   Object.assign(def.look, { fog: L.fog, light: L.light, amb: L.amb, sun3: L.sun3, rays: L.rays, sun: L.sunCol || (def.biome === 'dunes' ? '#ffdcb4' : '#fff4e2') });
   g.userData.fog = new THREE.Fog(L.fog, L.near, L.far); POM.sun.value.set(...L.sun3).normalize(); RIPPLE.wet.value = L.wet;
   let cx = 0, cz = 0; for (let i = 0; i < t.n; i++) { cx += t.x[i] / t.n; cz += t.z[i] / t.n; }
   const X = Float32Array.from(t.x), Z = Float32Array.from(t.z), near = (x, z) => { let b = 1e9, k = 0; for (let i = 0; i < t.n; i += 9) { const d = (x - X[i]) ** 2 + (z - Z[i]) ** 2; if (d < b) { b = d; k = i; } } const c = k; for (let j = c - 8; j <= c + 8; j += 2) { const i = mod(j, t.n), d = (x - X[i]) ** 2 + (z - Z[i]) ** 2; if (d < b) { b = d; k = i; } } return [Math.sqrt(b), k]; };
-  const real = (x, z) => { if (flip) [x, z] = [H.cx + (z - H.cz), H.cz + (x - H.cx)]; const s = H.size / (H.n - 1), u = clamp((x - H.cx + H.size / 2) / s, 0, H.n - 1.001), v = clamp((z - H.cz + H.size / 2) / s, 0, H.n - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = (i, j) => H.h[j * H.n + i] / H.k; return lerp(lerp(q(i, j), q(i + 1, j), a), lerp(q(i, j + 1), q(i + 1, j + 1), a), b); };
+  const raw = (x, z) => { if (flip) [x, z] = [H.cx + (z - H.cz), H.cz + (x - H.cx)]; const s = H.size / (H.n - 1), u = clamp((x - H.cx + H.size / 2) / s, 0, H.n - 1.001), v = clamp((z - H.cz + H.size / 2) / s, 0, H.n - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = (i, j) => H.h[j * H.n + i] / H.k; return lerp(lerp(q(i, j), q(i + 1, j), a), lerp(q(i, j + 1), q(i + 1, j + 1), a), b); }, real = (x, z) => { const h = raw(x, z); return h > 0 ? h * (L.land ?? 1) : h; };
   const dug = (x, z) => { const [, i] = near(x, z); return t.unders.some(u => { const j = i - u.a; if (j < 48 || j > 232 || (j > 98 && j < 182)) return false; return Math.abs(-(x - t.x[i]) * t.tz[i] + (z - t.z[i]) * t.tx[i] - underD(u, j)) < 24; }); }; // the land is left out here: the cuttings bring their own banks
-  const shape = (x, z) => { const [d, i] = near(x, z), h = real(x, z), base = t.y[i] - 2.4; return [h < 0 && sea ? lerp(base, h, smooth(22, 60, d)) : lerp(base, base + h, smooth(L.rise[0] + 6, L.rise[1] + 20, d)), d]; };
+  const shape = (x, z) => { const [d, i] = near(x, z), h = real(x, z), base = lerp(t.y[i] - 2.4, -13, smooth(0, 1, bridgeK(t, i))); return [h < 0 && sea ? lerp(base, h, smooth(22, 60, d)) : lerp(base, base + h, smooth(L.rise[0] + 6, L.rise[1] + 20, d)), d]; };
   const add = m => { g.add(m); return m; };
 
   g.userData.sky = add(skyDome(def.id, 1900)); g.userData.sky.position.set(cx, -20, cz);
   const ground = groundMaterial(L, sea);
-  const N = 200, grid = new Float32Array((N + 1) ** 2), hole = new Uint8Array((N + 1) ** 2);
+  const N = 260, grid = new Float32Array((N + 1) ** 2), hole = new Uint8Array((N + 1) ** 2);
   const height = (x, z) => { // read back from the finished mesh, so nothing floats or sinks
     const s = H.size / N, u = clamp((x - H.cx + H.size / 2) / s, 0, N - .001), v = clamp((z - H.cz + H.size / 2) / s, 0, N - .001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = (i, j) => grid[j * (N + 1) + i];
     return [a + b < 1 ? q(i, j) + a * (q(i + 1, j) - q(i, j)) + b * (q(i, j + 1) - q(i, j)) : q(i + 1, j + 1) + (1 - a) * (q(i, j + 1) - q(i + 1, j + 1)) + (1 - b) * (q(i + 1, j) - q(i + 1, j + 1)), near(x, z)[0]]; };
   { const geo = new THREE.PlaneGeometry(H.size, H.size, N, N).rotateX(-Math.PI / 2), p = geo.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i) + H.cx, z = p.getZ(i) + H.cz; p.setXYZ(i, x, grid[i] = shape(x, z)[0], z); hole[i] = dug(x, z) ? 1 : 0; }
-    geo.computeVertexNormals(); const K = 5, W = N / K, idx = geo.index.array;
+    geo.computeVertexNormals(); const K = 10, W = N / K, idx = geo.index.array;
     for (let a = 0; a < K; a++) for (let b = 0; b < K; b++) { // 25 tiles over one set of vertices
       const tile = sharedGeometry(geo), I = [], box = new THREE.Box3(), v = new THREE.Vector3(); for (let r = 0; r < W; r++) { const s = ((a * W + r) * N + b * W) * 6; for (let k = s; k < s + W * 6; k += 3) { if (hole[idx[k]] || hole[idx[k + 1]] || hole[idx[k + 2]]) continue; for (let e = 0; e < 3; e++) { I.push(idx[k + e]); box.expandByPoint(v.fromBufferAttribute(p, idx[k + e])); } } }
       tile.setIndex(I); tile.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); const m = add(keep(new THREE.Mesh(tile, ground))); m.receiveShadow = true; m.renderOrder = 2; } }
-  if (sea) { const rip = scanTex('t-ripple').clone(); rip.needsUpdate = true; rip.repeat.set(260, 260);
-    const w = add(new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#0d5566', roughness: .16, metalness: .25, normalMap: rip, normalScale: new THREE.Vector2(.5, .5), envMapIntensity: .55 }))); w.position.set(cx, -4, cz); g.userData.sea = w; g.userData.tick = dt => { rip.offset.x += dt * .05; rip.offset.y += dt * .035; }; g.userData.extra = [rip]; }
+  if (sea) { const rip = scanTex('t-ripple').clone(); rip.needsUpdate = true; rip.repeat.set(410, 410);
+    const w = add(new THREE.Mesh(new THREE.PlaneGeometry(6600, 6600).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#0d5566', roughness: .16, metalness: .25, normalMap: rip, normalScale: new THREE.Vector2(.5, .5), envMapIntensity: .55 }))); w.position.set(cx, -4, cz); g.userData.sea = w; g.userData.tick = dt => { rip.offset.x += dt * .05; rip.offset.y += dt * .035; }; g.userData.extra = [rip]; }
 
   // road, verges, kerbs and painted lines
   const curvy = i => Math.abs(t.k[i]) > .009, band = (i, a, b, w) => Math.floor(i / w) % 2 ? a : b, W = () => '#ffffff';
   const ribbon = (fill, mat, uv = 1) => { const r = new Ribbon(t); fill(r); const m = r.mesh(); m.material.dispose(); m.material = mat; m.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(r.u.map(v => v / uv), 2)); return add(keep(m)); };
-  ribbon(r => { { const sk = [-1, 1].map(s => i => t.unders.some(u => { const j = i - u.a; return j >= -1 && j <= U.n && (s === u.s ? j < 106 : j > 174); }) ? null : '#fff'); r.strip(-WALL - 11, -WALL, -4.2, 0, sk[0]); r.strip(WALL, WALL + 11, 0, -4.2, sk[1]); } r.strip(-WALL, -ROAD - .9, 0, 0, W); r.strip(ROAD + .9, WALL, 0, 0, W); for (const s of [-1, 1]) r.strip(Math.min(s * ROAD, s * (ROAD + .9)), Math.max(s * ROAD, s * (ROAD + .9)), 0, 0, i => curvy(i) ? null : '#fff'); }, ground);
+  ribbon(r => { { const sk = [-1, 1].map(s => i => onBridge(t, i, -3) ? null : t.unders.some(u => { const j = i - u.a; return j >= -1 && j <= U.n && (s === u.s ? j < 106 : j > 174); }) ? null : '#fff'); r.strip(-WALL - 11, -WALL, -4.2, 0, sk[0]); r.strip(WALL, WALL + 11, 0, -4.2, sk[1]); } r.strip(-WALL, -ROAD - .9, 0, 0, W); r.strip(ROAD + .9, WALL, 0, 0, W); for (const s of [-1, 1]) r.strip(Math.min(s * ROAD, s * (ROAD + .9)), Math.max(s * ROAD, s * (ROAD + .9)), 0, 0, i => curvy(i) ? null : '#fff'); }, ground);
   ribbon(r => r.strip(-ROAD, ROAD, 0, 0, W), roadMaterial(L.road)).renderOrder = 1;
   const chip = o => new THREE.MeshLambertMaterial({ map: scanTex('t-concrete'), vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color(1.35, 1.38, 1.45), ...o });
   ribbon(r => { r.strip(-ROAD - .9, -ROAD, .1, .01, i => curvy(i) ? band(i, ...L.kerb, 1) : null); r.strip(ROAD, ROAD + .9, .01, .1, i => curvy(i) ? band(i, ...L.kerb, 1) : null); for (const s of [-1, 1]) r.strip(s * (ROAD + .9), s * (ROAD + .9), 0, .1, i => curvy(i) ? band(i, ...L.kerb, 1) : null); }, parallax(chip(), 't-concrete-h', .05, 45), 2);
@@ -131,6 +132,7 @@ function buildScannedWorld(def) {
   { const p = trackPoint(t, -14, -WALL - 8); solid.push({ x: p.x, z: p.z, rad: 26 }); }
   for (const u of t.unders) for (let j = 0; j <= U.n; j += 7) { const p = underPoint(t, u, j); solid.push({ x: p.x, z: p.z, rad: 20 }); }
   underMeshes(t, L, ground, lamb, many, o => add(o)); roadside(t, lamb, many, o => add(o), open);
+  placeLandmarks(t, def, g, solid, height, near, lamb);
   if (sea && t.unders.length) { // no sea inside the tunnel
     const holes = []; for (const u of t.unders) for (let j = 56; j <= 224; j += 12) { const p = underPoint(t, u, j); holes.push(new THREE.Vector2(p.x, p.z)); } const m = g.userData.sea.material; m.onBeforeCompile = s => { s.uniforms.holes = { value: holes }; s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 vSea;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vSea = (modelMatrix * vec4(position, 1.)).xz;'); s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec2 vSea; uniform vec2 holes[${holes.length}];\nvoid main() { for (int i = 0; i < ${holes.length}; i++) { vec2 d = vSea - holes[i]; if (dot(d, d) < 289.) discard; }`); }; m.customProgramCacheKey = () => 'sea' + holes.length; }
   if (sea) {

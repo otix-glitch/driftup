@@ -1,7 +1,7 @@
 // Car model, driving physics, collisions and the bot driver.
 'use strict';
-const COLORS = ['#e8442e', '#ffc93c', '#1fa5a8', '#ffffff', '#2c4fa3', '#f28a2e', '#5b2a86', '#22313a'];
-const COLOR_NAMES = ['Red', 'Yellow', 'Teal', 'White', 'Blue', 'Orange', 'Purple', 'Black'];
+const COLORS = ['#e8442e', '#ffc93c', '#1fa5a8', '#ffffff', '#2c4fa3', '#f28a2e', '#5b2a86', '#22313a', '#c9a227', '#b9c4d0', '#e0408f', '#19c37d', '#0b4bff', '#7a0c1e'];
+const COLOR_NAMES = ['Red', 'Yellow', 'Teal', 'White', 'Blue', 'Orange', 'Purple', 'Black', 'Gold', 'Chrome silver', 'Hot pink', 'Emerald', 'Electric blue', 'Candy red'];
 const TOP = 62, BOOST_TOP = 78, SUPER_TOP = 108; // m/s: plain, nitro, super nitro
 
 const shape = pts => new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));

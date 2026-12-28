@@ -48,3 +48,16 @@ three.js r128 and GLTFLoader.js, MIT.
 ## Cars, logos and loading pictures
 - 87 more vehicles are built by factory.js from our own measurements and drawings. They are not scans or makers' models. Their badges are plain monograms.
 - The OTIX Games and DriftUp lettering (Barlow Condensed, OFL) and the loading pictures were made for this game; the pictures are taken inside it.
+
+## Music (changed: shortened and looped)
+- "Lagos Hustle", "One Night In Africa", "Bright Tenement Skyline", "Coral Flyby", "Long Way To Kunming", "Hardcore Orchestral Dubstep" by John Bartmann, CC0.
+- "Birds" and "Shimmer" by HoliznaCC0, CC0.
+- "Kasi Rapiano" (ft. Mshizil SA), "Madido" (with Mizzer ZA, ft. Dlaka Dlaka), "Henny" (ft. Dj Gizo) and "Delela" (with Mizzer ZA & Kutlwano, ft. Lady Lee) by Tiga Maine, CC BY 4.0. Marked explicit by the artist; off unless a player turns them on.
+- All from the Free Music Archive (https://freemusicarchive.org).
+
+## Sound effects (Freesound, all CC0)
+585215, 339703, 724078, 71740, 413312, 104026, 592388, 237375, 440773, 244238, 770201, 770202, 770203, 171255, 736852, 427803, 512389, 770200, 878619, 258195, 212601, 186950, 187767, 521377, 189327, 397434: see https://freesound.org/s/NUMBER/
+
+## Badges and places
+- Badge shapes: simple-icons (CC0). The marks belong to the car makers.
+- Landmarks are our own models wearing the scanned surfaces listed above.

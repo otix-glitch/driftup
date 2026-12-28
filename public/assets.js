@@ -99,7 +99,7 @@ function rockField(name, list, look) { // list of { x, y, z, r, s }
 function reflections(renderer, look) {
   const s = new THREE.Scene(), geo = new THREE.SphereGeometry(50, 32, 24), p = geo.attributes.position, c = [], k = new THREE.Color(), grey = new THREE.Color('#cfd3d6'), hi = new THREE.Color(look.sky[0]).lerp(grey, .6), lo = new THREE.Color(look.sky[1]).lerp(grey, .5) /* muted, so the sky doesn't recolour the paint */, gr = new THREE.Color(look.road).lerp(new THREE.Color(look.ground[0]), .4).multiplyScalar(.6);
   for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 50; if (y > 0) k.copy(lo).lerp(hi, Math.min(1, y * 1.6)); else k.copy(gr); c.push(k.r, k.g, k.b); }
-  const id = Object.keys(ASSETS.scan?.hills || {}).find(k => TRACKS.find(t => t.id === k).look === look); if (id) s.add(skyDome(id, 45));
+  const id = TRACKS.find(t => t.look === look)?.id; if (id) s.add(skyDome(id, 45));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); s.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
   const sun = new THREE.Mesh(new THREE.SphereGeometry(6, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 8.6, 7.6) })); sun.position.set(22, 34, 26); s.add(sun);
   for (let i = 0; i < (id ? 0 : 7); i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(4, 10, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(2, 2, 2) })); m.scale.set(2.6, .6, 1.3); m.position.set(Math.cos(i * 2.3) * 32, 14 + i * 2.5, Math.sin(i * 2.3) * 32); m.lookAt(0, 0, 0); s.add(m); }
