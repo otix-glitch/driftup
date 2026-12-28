@@ -243,7 +243,9 @@ document.querySelectorAll('#touch button').forEach(b => { const k = b.dataset.k,
 // and reads the same whichever way round the phone is held.
 const TILT = { live: false, steer: 0, zero: 0, raw: 0, seen: 0 };
 addEventListener('devicemotion', e => { const a = e.accelerationIncludingGravity; if (!a || a.x === null) return; if (Math.hypot(a.x, a.y) < 2.5 || Math.abs(a.x) < .4) return; TILT.seen = performance.now(); TILT.live = true; const q = Math.atan(a.y / a.x); TILT.raw = lerp(TILT.raw, q, .35); const d = TILT.raw - TILT.zero, m = Math.max(0, Math.abs(d) - .035) / .42; TILT.steer = clamp(Math.sign(d) * m, -1, 1); });
-async function askTilt() { try { if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) return await DeviceMotionEvent.requestPermission() === 'granted'; } catch { return false; } return typeof DeviceMotionEvent !== 'undefined'; }
+// the phone's back button in the Android app: pause a race, step back a page, or say there is nowhere left to go
+self.driftBack = () => { if (racing() && !S.over) { togglePause(); return true; } if (!$('results').hidden) return true; const b = panel.querySelector('.back'); if (b && !intro.isConnected) { b.click(); return true; } return false; };
+async function askTilt() { if (self.DriftApp) return true; try { if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) return await DeviceMotionEvent.requestPermission() === 'granted'; } catch { return false; } return typeof DeviceMotionEvent !== 'undefined'; }
 function pads() { try { return [...navigator.getGamepads()].filter(p => p && p.connected); } catch { return []; } }
 function humanInput(i) {
   const K = KEYSETS.solo, on = k => K[k].some(c => keys[c]) ? 1 : 0;

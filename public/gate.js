@@ -5,5 +5,5 @@
 if (document.querySelector('meta[name="driftup-server"]')) {
   let known = false; try { known = localStorage.getItem('riviera.signed') === '1'; } catch {}
   self.ME = fetch('/api/me').then(r => r.json()); self.ME.catch(() => {});
-  if (!known) { self.GSI = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = ok; s.onerror = () => no(new Error('gsi')); document.head.append(s); }); self.GSI.catch(() => {}); }
+  if (!known && !self.DriftApp) { self.GSI = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = ok; s.onerror = () => no(new Error('gsi')); document.head.append(s); }); self.GSI.catch(() => {}); }
 }

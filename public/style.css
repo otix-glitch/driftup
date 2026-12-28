@@ -278,3 +278,5 @@ table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:ta
 
 #panel .brand img{display:block;width:min(560px,46vw,78vh);height:auto}@media(max-height:560px){#panel[data-screen=home] .brand img{width:min(300px,38vw)}}@media(max-width:800px) and (min-height:561px){#panel .brand img{width:min(420px,80vw)}}
 .modes svg{width:32px!important;height:32px!important;right:10px!important;top:9px!important}
+
+.appsign{display:block;margin:auto;min-width:280px;min-height:46px;border-radius:23px;background:#fff!important;color:#1f1f1f!important;font:600 17px var(--body,sans-serif)}

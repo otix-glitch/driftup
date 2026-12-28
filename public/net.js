@@ -52,6 +52,9 @@ async function netInit() {
 }
 let gsi; // Google's own sign-in button; it hands back a signed token, which our server checks
 async function googleButton(box) {
+  if (self.DriftApp) { // in the Android app the phone's own account picker signs you in
+    if (!NET.google || !box.isConnected) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'appsign'; b.textContent = 'Sign in with Google'; b.onclick = () => { b.disabled = true; self.driftSignedIn = (token, why) => { b.disabled = false; if (token) netSignIn({ credential: token }); else if (why !== 'cancelled') { b.after(Object.assign(document.createElement('p'), { textContent: 'Google sign-in didn’t work on this phone. Try again, or play as a guest.' })); self.driftSignedIn = null; } }; DriftApp.signIn(NET.google.id, NET.google.nonce); }; box.replaceChildren(b); return;
+  }
   if (!NET.google) return; await (gsi ||= self.GSI || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = ok; s.onerror = () => { gsi = self.GSI = null; no(new Error('gsi')); }; document.head.append(s); }));
   if (!box.isConnected) return; google.accounts.id.initialize({ client_id: NET.google.id, nonce: NET.google.nonce, callback: netSignIn, ux_mode: 'popup', auto_select: false }); google.accounts.id.renderButton(box, { theme: 'filled_white', size: 'large', text: 'signin_with', width: Math.min(320, box.clientWidth || 280) });
 }

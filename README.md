@@ -19,7 +19,9 @@ In Google Cloud, add the site's address (for example `https://your-site.vercel.a
 
 ## Android app
 
-`android/` opens the live site full screen. Build with the Android SDK installed and the signing key outside this folder: `KEY_FILE=/path/driftup.keystore KEY_PASS=... gradle assembleRelease` in `android/`. Raise `versionCode` for each store release. `site/.well-known/assetlinks.json` must hold the fingerprint of the key that signs what players install, or a browser bar appears. If a store signs the app itself, add its fingerprint there too. Never commit the key.
+`android/` is the Android app, com.otixgames.driftup: the game in its own window, not a browser. `public/` is packed inside it. Models, pictures and sounds always come from the app; the code comes from the live site when there is a connection, so give a changed asset a new file name or installed apps keep the old one. Sign-in uses the phone's account picker, which needs an **Android** OAuth client in Google Cloud with this package name and the signing key's SHA-1.
+
+Build with the Android SDK installed and the signing key outside this folder: `KEY_FILE=/path/driftup.keystore KEY_PASS=... gradle assembleRelease` in `android/`. Raise `versionCode` for each store release. Never commit the key.
 
 ## What is stored
 
