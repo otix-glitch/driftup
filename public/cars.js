@@ -80,7 +80,7 @@ let wheelParts;
 function getWheels() {
   if (wheelParts) return wheelParts; const W = ASSETS.car.wheel;
   const profile = [[.3, -.235], [.318, -.262], [.352, -.268], [.376, -.24], [.386, -.2], [.386, -.07], [.386, .07], [.386, .2], [.376, .24], [.352, .268], [.318, .262], [.3, .235]];
-  const tread = (k, j) => k >= 3 && k <= 7 ? (k === 5 ? (j % 2 ? '#0c0d0e' : '#1d1f21') : (j + (k > 5 ? 1 : 0)) % 3 === 0 ? '#08090a' : '#1c1e20') : (k === 1 || k === 9) && j % 24 < 5 ? '#6b6f73' : '#17191b'; // blocks on the tread and lettering on the wall show the roll
+  const tread = (k, j) => k >= 3 && k <= 7 ? (k === 5 ? (j % 2 ? '#0c0d0e' : '#1d1f21') : (j + (k > 5 ? 1 : 0)) % 3 === 0 ? '#121416' : '#1b1d1f') : (k === 1 || k === 9) && j % 24 < 5 ? '#6b6f73' : '#17191b'; // blocks on the tread and lettering on the wall show the roll
   const lip = lathe([[.316, .22], [.314, .266], [.3, .262], [.284, .19]], 72, () => '#1b1d20'), drum = n => lathe([[.305, .22], [.3, -.1], [.001, -.1]], n, () => '#0b0c0d'); // dark well behind the spokes
   const round = lathe(profile, 72, tread), rough = lathe(profile, 28, tread);
   // the spokes sat small and deep inside: bring them out to the lip, and stop anything poking through the tyre

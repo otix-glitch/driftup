@@ -23,14 +23,15 @@ class Mirror {
     renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = auto; POM.on.value = deep; POM.road.value = road; car.mesh.visible = own; hide.forEach((o, i) => { o.visible = was[i]; });
   }
 }
+const CALM = { value: 1 }; // turned down in super nitro, so the racing world doesn't swim over the paint
 // Adds the mirror to a car material: `base` is how much it reflects face on; edges always reflect more
 function mirrored(mat, base, edge, flakes = false) {
   const before = mat.onBeforeCompile;
   mat.onBeforeCompile = s => {
-    before.call(mat, s); s.uniforms.mirrorMap = MIRROR; s.uniforms.mirrorBase = { value: base }; s.uniforms.mirrorEdge = { value: edge };
-    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform samplerCube mirrorMap; uniform float mirrorBase; uniform float mirrorEdge;\nvoid main() {')
+    before.call(mat, s); s.uniforms.mirrorMap = MIRROR; s.uniforms.mirrorBase = { value: base }; s.uniforms.mirrorEdge = { value: edge }; s.uniforms.mirrorCalm = CALM;
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform samplerCube mirrorMap; uniform float mirrorBase; uniform float mirrorEdge; uniform float mirrorCalm;\nvoid main() {')
       .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
-        float facing = saturate(dot(geometryNormal, geometry.viewDir)), amount = mirrorBase + (mirrorEdge - mirrorBase) * pow(1. - facing, 4.);
+        float facing = saturate(dot(geometryNormal, geometry.viewDir)), amount = (mirrorBase + (mirrorEdge - mirrorBase) * pow(1. - facing, 4.)) * mirrorCalm;
         vec3 ray = inverseTransformDirection(reflect(-geometry.viewDir, geometryNormal), viewMatrix);
         vec3 seen = textureCube(mirrorMap, ray).rgb; float hot = dot(seen, vec3(.33)); seen *= 1. + smoothstep(.72, 1., hot) * .9; // the picture cannot store sun and bright cloud: put the punch back
         outgoingLight = mix(outgoingLight, seen, amount);
@@ -38,7 +39,7 @@ function mirrored(mat, base, edge, flakes = false) {
           vec3 n1 = normalize(smoothN + 0.8 * fa.xyz); vec3 n2 = normalize(smoothN + 0.8 * fb.xyz);
           vec3 ray1 = inverseTransformDirection(reflect(-geometry.viewDir, n1), viewMatrix); vec3 ray2 = inverseTransformDirection(reflect(-geometry.viewDir, n2), viewMatrix);
           float l1 = dot(textureCube(mirrorMap, ray1).rgb, vec3(.33)), l2 = dot(textureCube(mirrorMap, ray2).rgb, vec3(.33));
-          outgoingLight += flakeTint * (pow(l1, 5.) * fa.w * smoothstep(-.2, .7, fa.x) + pow(l2, 5.) * fb.w * smoothstep(-.2, .7, fb.x)) * .8; }` : ''}
+          outgoingLight += flakeTint * (pow(l1, 5.) * fa.w * smoothstep(-.2, .7, fa.x) + pow(l2, 5.) * fb.w * smoothstep(-.2, .7, fb.x)) * .42 * mirrorCalm; }` : ''}
         gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
   };
   mat.customProgramCacheKey = () => 'mirror' + (mat.userData.key || '') + base + !!mat.vertexColors; // its own program, apart from plain materials

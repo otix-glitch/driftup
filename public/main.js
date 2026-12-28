@@ -11,7 +11,7 @@ const LEVELS = [{ name: 'Easy', pace: .84, corner: .68 }, { name: 'Medium', pace
 const BOT_NAMES = ['Marlow', 'Okoro', 'Bianchi', 'Sato', 'Lindqvist', 'Reyes', 'Dubois', 'Haddad'];
 const touch = matchMedia('(pointer:coarse)').matches;
 
-if (store.get('paced', 0) < 2) { prefs.gfx = 0; prefs.laps = 2; prefs.track = 0; save(); store.set('paced', 2); } if (store.get('paced', 0) < 3) { prefs.gfx = 0; save(); store.set('paced', 3); } if (store.get('paced', 0) < 4) { prefs.gfx = 3; save(); store.set('paced', 4); } // graphics levels were reworked: start again from Auto
+if (store.get('paced', 0) < 2) { prefs.gfx = 0; prefs.laps = 2; prefs.track = 0; save(); store.set('paced', 2); } if (store.get('paced', 0) < 3) { prefs.gfx = 0; save(); store.set('paced', 3); } if (store.get('paced', 0) < 4) { prefs.gfx = 3; save(); store.set('paced', 4); } if (store.get('paced', 0) < 5) { if (prefs.gfx === 3) prefs.gfx = 0; save(); store.set('paced', 5); } // graphics levels were reworked: start again from Auto
 // ---- renderer
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: false, powerPreference: 'high-performance' }); }
@@ -33,21 +33,21 @@ function sharpness() { const short = Math.min(TURN.w, TURN.h), lines = film3.tie
 function feather(on) { if (!!S.feather === on) return; S.feather = on; cascades.resize(on ? 512 : 1024); cascades.every = on ? [2, 9, 30] : [1, 4, 12]; if (sharpness()) layout(); }
 function tier(t) {
   if (t < 3 && S.feather) feather(false);
-  film3.tier = t; S.lite = t > 1; POM.on.value = t ? 0 : 1; POM.road.value = t > 1 ? 0 : t ? .6 : 1; film3.scale = pace.scale = prefs.gfx === 2 ? .47 : 1; // Low draws the scene small and scales it up to the 1080-line picture
+  film3.tier = t; S.lite = t > 1; POM.on.value = t ? 0 : 1; POM.road.value = t > 1 ? 0 : t ? .6 : 1; film3.scale = pace.scale = prefs.gfx === 2 ? .47 : prefs.gfx === 0 && t === pace.best ? pace.first || 1 : 1; // Low draws the scene small and scales it up to the 1080-line picture
   pace.good = pace.stuck = pace.sum = pace.n = 0;
   cascades.resize(S.feather ? 512 : touch || t > 1 ? 1024 : 2048); cascades.every = S.feather ? [2, 9, 30] : [[1, 2, 5], [1, 2, 6], [1, 3, 8], [1, 4, 12]][t]; fastNow = t > 1; quicken(scene); if (ASSETS.scan) for (const n of ['t-road', 't-crack', 't-planks']) { const x = scanTex(n), k = t > 1 ? 2 : n === 't-crack' ? 4 : 8; if (x.anisotropy !== k) { x.anisotropy = k; x.needsUpdate = true; } } if (sharpness()) layout();
 }
 function keepPace(ms) { // running late: give up effects first, and resolution only when nothing else is left and it is really slow
   if (prefs.gfx === 1 || ms > 1000 || document.hidden) return; pace.sum += ms; pace.n++; if (pace.sum < 400) return; const avg = pace.sum / pace.n, t = film3.tier; pace.sum = pace.n = 0;
-  const g = prefs.gfx, low = g === 2, floor = low ? S.feather ? .3 : .45 : g === 3 ? .75 : .65, most = low ? S.feather ? .6 : .47 : 1; // Medium and Auto keep a sharp picture; only Low may go soft
-  if (avg > 19.5) { pace.good = 0; if (g === 0 && t < 2) { if (avg > 45) return tier(2); if (++pace.stuck > 1) return tier(t + 1); } else if (pace.scale > floor) pace.scale = Math.max(floor, pace.scale - (avg > 28 ? .1 : .05)); else if (low && !S.feather && avg > 30) feather(true); else if (g === 0 && t === 2 && avg > 40 && ++pace.stuck > 5) { tier(3); pace.scale = .65; } }
+  const g = prefs.gfx, low = g === 2, floor = low ? S.feather ? .3 : .45 : g === 3 ? .75 : t > 2 ? .58 : .7, most = low ? S.feather ? .6 : .47 : 1; // Medium and Auto keep a sharp picture; only Low may go soft
+  if (avg > 19.5) { pace.good = 0; if (g === 0 && t < 2) { if (avg > 45) return tier(2); if (++pace.stuck > 1) return tier(t + 1); } else if (pace.scale > floor) pace.scale = Math.max(floor, pace.scale - (avg > 28 ? .1 : .05)); else if (low && !S.feather && avg > 30) feather(true); else if (g === 0 && t === 2 && avg > 23 && ++pace.stuck > 2) { tier(3); pace.scale = .85; } else if (g === 0 && t === 3 && avg > 26 && ++pace.stuck > 3) pace.scale = Math.max(.42, pace.scale - .05); }
   else { pace.stuck = 0; if (avg < 17.4 && ++pace.good > 8) { pace.good = 4; pace.scale = Math.min(most, pace.scale + .03); } }
   film3.scale = pace.scale;
 }
 // Times whole pictures, waiting for the graphics card to finish each one
 async function measure() {
   const gl = renderer.getContext(), px = new Uint8Array(4), one = () => { const a = performance.now(); paint(.0167, true); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a; };
-  for (let t = 3; t >= 0; t--) { tier(t); one(); await new Promise(f => setTimeout(f)); const v = []; for (let i = 0; i < 9 && !(i > 2 && v[0] > 60); i++) v.push(one()); v.sort((a, b) => a - b); const c = v[v.length >> 1]; if (t === 3) pace.cost = c; if (t < 3 && c > 8) break; pace.best = t; if (c > 5 || t === 3 && DEVICE.rank < 2) break; } S.feather = false; pace.best = Math.min(2, pace.best); graphics(); if (prefs.gfx === 2 && (DEVICE.rank < 1 || pace.cost > 13)) feather(true); if (prefs.gfx !== 1) pace.scale = film3.scale = Math.min(film3.scale, pace.cost > 16 ? .75 : 1);
+  for (let t = 3; t >= 0; t--) { tier(t); one(); await new Promise(f => setTimeout(f)); const v = []; for (let i = 0; i < 9 && !(i > 2 && v[0] > 60); i++) v.push(one()); v.sort((a, b) => a - b); const c = v[v.length >> 1]; if (t === 3) pace.cost = pace.spent = c; if (t < 3 && c > (t === 2 ? 19 : 8)) break; pace.best = t; pace.spent = c; if (c > (t === 3 ? 12 : 6)) break; } S.feather = false; graphics(); if (prefs.gfx === 2 && (DEVICE.rank < 1 || pace.cost > 13)) feather(true); if (prefs.gfx === 0) { const room = 11.5 / Math.max(1, pace.spent * 1.2); pace.first = pace.scale = film3.scale = clamp(Math.sqrt(room), pace.best > 2 ? .5 : .7, 1); } else if (prefs.gfx === 3) pace.scale = film3.scale = pace.cost > 16 ? .75 : 1;
   S.software = DEVICE.software; S.pace = pace;
 }
 
@@ -354,7 +354,7 @@ function wreckScreen(i) {
   v.q('flash').classList.remove('on'); box.classList.remove('on'); void box.offsetWidth; box.classList.add('on'); smash();
 }
 function smash() { P('crash', 1); P('boom', .9); P('crunch', .7, { wait: .05 }); P('glass', .75, { wait: .1 }); P('shards', .5, { wait: .42, rate: .9 }); if (Math.random() < .35) SOUND.say('v_hurt', 14, .7); }
-function ignite(n) { P('whoosh', n > 1 ? 1 : .8, { rate: n > 1 ? .75 : 1 }); P('power', n > 1 ? .9 : .6, { rate: n > 1 ? .8 : 1.2 }); if (n > 1) { P('punch', 1); SOUND.say('v_nitro', 12, .1); S.views.forEach(v => { if (v.car.nm === 2) v.shake = .7; }); } }
+function ignite(n) { P('whoosh', n > 1 ? 1 : .8, { rate: n > 1 ? .75 : 1 }); P('power', n > 1 ? .9 : .6, { rate: n > 1 ? .8 : 1.2 }); if (n > 1) { P('punch', 1); SOUND.say('v_nitro', 12, .1); S.views.forEach(v => { if (v.car.nm === 2) v.shake = .16; }); } }
 const put = (n, t) => { if (n.textContent !== t) n.textContent = t; };
 function updateHud(v) {
   if (!v.hud) return; const c = v.car, ord_ = S.ord ||= order(), pos = c.finish ? c.place : ord_.indexOf(c) + 1, sp = ord(pos);
@@ -379,10 +379,10 @@ function camera(v, dt) {
   if (S.clock < 0 && openShot(v)) return;
   const going = Math.hypot(c.vx, c.vz) > 6 && c.f > 4, course = Math.atan2(c.vx, c.vz), lean = going ? wrapAngle(c.yaw - course) : 0, fly = c.air || c.crash, target = fly ? (Math.hypot(c.vx, c.vz) > 4 ? Math.atan2(c.vx, c.vz) : v.yaw) : going ? course + lean * .42 : c.yaw, intro = smooth(0, 1, clamp(-S.clock - .7, 0, 2) / 2);
   v.yaw = wrapAngle(v.yaw + wrapAngle(target - v.yaw) * Math.min(1, dt * 7.5)); v.tilt = lerp(v.tilt || 0, fly ? 0 : lean * .085, Math.min(1, dt * 5)); if (c.bump > .15) v.shake = Math.max(v.shake, c.bump);
-  v.shake = Math.max(v.shake * Math.exp(-dt * 7), (v.sup || 0) * .1); const a = v.yaw + intro * 2.2, lift = v.lift = lerp(v.lift || 0, fly ? 1 : 0, Math.min(1, dt * 4)), d = (S.far ? 9.6 : 6.5) + Math.min(1.25, sp) * 1.1 + (v.sup || 0) * -.6 + intro * 2 + lift * 2.2, h = (S.far ? 3.9 : 2.45) - intro * 1.2 + lift * .5, j = () => (Math.random() - .5) * v.shake * .7;
+  v.shake = Math.max(v.shake * Math.exp(-dt * 7), 0); const a = v.yaw + intro * 2.2, lift = v.lift = lerp(v.lift || 0, fly ? 1 : 0, Math.min(1, dt * 4)), d = (S.far ? 9.6 : 6.5) + Math.min(1.25, sp) * 1.1 + intro * 2 + lift * 2.2, h = (S.far ? 3.9 : 2.45) - intro * 1.2 + lift * .5, base = 63 + Math.min(1.25, sp) * 13, hold = Math.min(1, Math.tan(base * .00873) / Math.tan(Math.max(base, v.fov) * .00873)), /* as the view widens the camera moves in, so the car keeps its size and only the world stretches */ j = () => (Math.random() - .5) * v.shake * .7;
   v.h = v.h === undefined ? c.y : lerp(v.h, c.y, Math.min(1, dt * 9));
-  v.cam.position.set(c.x - Math.sin(a) * d + j(), v.h + h + j(), c.z - Math.cos(a) * d + j()); v.cam.lookAt(V.set(c.x + Math.sin(a) * 5 * (1 - intro), c.y + 1.2, c.z + Math.cos(a) * 5 * (1 - intro)));
-  v.cam.rotateZ(v.tilt); v.fov = lerp(v.fov, 63 + Math.min(1.25, sp) * 13 + (c.boost ? 11 : 0) + (v.sup || 0) * 15, Math.min(1, dt * 5)); v.cam.fov = v.fov * (v.cam.aspect < .9 ? 1.2 : 1); v.cam.updateProjectionMatrix();
+  v.cam.position.set(c.x - Math.sin(a) * d * hold + j(), v.h + h * (.35 + .65 * hold) + j(), c.z - Math.cos(a) * d * hold + j()); v.cam.lookAt(V.set(c.x + Math.sin(a) * 5 * (1 - intro), c.y + 1.2, c.z + Math.cos(a) * 5 * (1 - intro)));
+  v.cam.rotateZ(v.tilt); v.fov = lerp(v.fov, base + (c.boost ? 9 : 0) + (v.sup || 0) * 14, Math.min(1, dt * 5)); v.cam.fov = v.fov * (v.cam.aspect < .9 ? 1.2 : 1); v.cam.updateProjectionMatrix();
 }
 
 // ---- sound: what plays when (sound.js makes it)
@@ -434,7 +434,7 @@ function paint(real, run) {
   const sky = world.userData.sky, eye = S.views[0]?.cam.position; if (sky && eye) { sky.position.x = eye.x; sky.position.z = eye.z; } levels(world, S.views, film3.tier); film(); const L = TRACKS[S.track].look, sd = L.sun3 || [60, 95, 70], live = racing() && !S.paused && S.clock > -.6; SUN.set(...sd).normalize();
   if (S.views[0] && !(S.feather && frames % 3)) ripples.step(S.views[0].car.x, S.views[0].car.z, S.cars, run ? Math.min(real, .05) : 0);
   HEAT.length = 0; for (const c of S.cars) { c.burn = lerp(c.burn || 0, c.boost && !c.gone ? 1 : 0, Math.min(1, real * 7)); if (c.burn < .04 || HEAT.length > 5) continue; const s = Math.sin(c.yaw), k = Math.cos(c.yaw); for (const [b, r, a] of [[2.6, 1.5, 1], [5, 2.1, .7]]) HEAT.push({ x: c.x - s * b, y: c.y + .75, z: c.z - k * b, r, s: a * c.burn }); }
-  S.ord = null; for (const [i, v] of S.views.entries()) { if (mirrors[i]) MIRROR.value = mirrors[i].texture; cascades.follow(v.cam, SUN, S.views.length > 1); v.hot = lerp(v.hot || 0, live && v.car.boost ? 1 : 0, Math.min(1, real * 8)); v.sup = lerp(v.sup || 0, live && v.car.boost && v.car.nm === 2 ? 1 : 0, Math.min(1, real * 9)); BEAM.copy(GOLD).lerp(VIOLET, clamp(v.sup / Math.max(v.hot, .05), 0, 1));
+  S.ord = null; for (const [i, v] of S.views.entries()) { if (mirrors[i]) MIRROR.value = mirrors[i].texture; cascades.follow(v.cam, SUN, S.views.length > 1); v.hot = lerp(v.hot || 0, live && v.car.boost ? 1 : 0, Math.min(1, real * 8)); v.sup = lerp(v.sup || 0, live && v.car.boost && v.car.nm === 2 ? 1 : 0, Math.min(1, real * 9)); CALM.value = 1 - .6 * v.sup; BEAM.copy(GOLD).lerp(VIOLET, clamp(v.sup / Math.max(v.hot, .05), 0, 1));
     if (sky) sky.position.set(v.cam.position.x, -20, v.cam.position.z);
     const near = racing() ? S.cars.filter(c => c !== v.car && c.mesh.visible && Math.hypot(c.x - v.cam.position.x, c.z - v.cam.position.z) < 6.4) : []; near.forEach(c => { c.mesh.visible = false; }); // a car right against the lens would hide the road
     film3.draw(scene, v.cam, v.r, { view: v, dt: real, sun: SUN, sunCol: sun.color, rays: (L.rays ?? .8) * 1, lights: cascades.lights, cars: S.cars, own: racing() ? v.car : null, heat: HEAT, boost: v.hot, shutter: live ? .32 + v.hot * .95 + v.sup * 2.3 : 0, sup: v.sup, beam: BEAM, lite: film3.tier > 2, clear: L.fog }); near.forEach(c => { c.mesh.visible = true; }); if (racing()) updateHud(v); }
@@ -595,7 +595,7 @@ const SCREENS = {
   sound: () => { const lv = [[0, 'Off'], [1, 'Quiet'], [2, 'Medium'], [3, 'Loud']], pick = k => v => { prefs[k] = v; save(); SOUND.start(); SOUND.change(k, v); drawMenu(); if (k === 'effects') P('got', .7); if (k === 'voice' && v) SOUND.say('v_ready', 0); };
     return [head('Sound', () => go('home')), choice('Everything', [[0, 'On'], [1, 'Muted']], prefs.mute ? 1 : 0, v => { if (!!v !== !!prefs.mute) toggleMute(); drawMenu(); }), choice('Music', lv, prefs.music, pick('music')), choice('Engine and effects', lv, prefs.effects, pick('effects')), choice('Announcer', [[1, 'On'], [0, 'Off']], prefs.voice, pick('voice')), choice('Songs with strong language', [[0, 'Off'], [1, 'On']], prefs.explicit ? 1 : 0, v => { prefs.explicit = v; save(); drawMenu(); }), el('p', 'hint', touch ? 'A different song plays each race, and it speeds up on the final lap.' : 'Press M in a race to mute. A different song plays each race, and it speeds up on the final lap.')]; },
   settings: () => [head('Graphics', () => go('home')), choice('Quality', [[0, 'Auto'], [1, 'High'], [3, 'Medium'], [2, 'Low']], prefs.gfx, v => { prefs.gfx = v; save(); graphics(); drawMenu(); }),
-    choice('Race screen', [[0, 'Clean'], [1, 'Full']], prefs.full ? 1 : 0, v => { prefs.full = v; save(); drawMenu(); }), field('Your device', deviceCard()), el('p', 'hint', 'Medium is the best balance for most phones and laptops. Auto adds more on strong devices and never looks much softer than Medium. If races stutter, pick Low.'), ...(S.software ? [el('p', 'note', SLOW)] : []), field('Credits', credits())],
+    choice('Race screen', [[0, 'Clean'], [1, 'Full']], prefs.full ? 1 : 0, v => { prefs.full = v; save(); drawMenu(); }), field('Your device', deviceCard()), el('p', 'hint', 'Auto times your device while loading, gives it the best picture it can draw smoothly, and keeps adjusting as you race. Pick a level yourself to hold it there.'), ...(S.software ? [el('p', 'note', SLOW)] : []), field('Credits', credits())],
   trial: () => [head('Time trial', () => go('home')), field('Your car', carCard('trial')), colorPick('Paint', 'color'), trackPick(prefs.track, setTrack), btn('Start driving', startTrial, 'main')],
   online: () => {
     const out = [head('Online', () => go('home'))];
