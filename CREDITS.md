@@ -60,4 +60,16 @@ three.js r128 and GLTFLoader.js, MIT.
 
 ## Badges and places
 - Badge shapes: simple-icons (CC0). The marks belong to the car makers.
-- Landmarks are our own models wearing the scanned surfaces listed above.
+- Landmarks are our own models wearing the scanned surfaces above and the photographs below.
+
+## Landmark photographs (Wikimedia Commons)
+Cropped, straightened, recoloured or cut out, and used as textures. Each ph-*.webp and fig-*.json file keeps the licence of its photograph.
+- ph-bigben: "Clock Tower - Palace of Westminster, London - May 2007" by Diliff, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Clock_Tower_-_Palace_of_Westminster,_London_-_May_2007.jpg
+- ph-empire: "Empire State Building (aerial view)" by Sam Valadi, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Empire_State_Building_(aerial_view).jpg
+- ph-colo: "Colosseo 2020" by FeaturedPics, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg
+- ph-pyr: "Kheops-Pyramid" by Nina at the Norwegian bokmål language Wikipedia, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Kheops-Pyramid.jpg
+- ph-brook: "Brooklyn Bridge Manhattan" by Suiseiseki, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Brooklyn_Bridge_Manhattan.jpg
+- ph-arcpier, arctop: "Arc de Triomphe, Paris 21 October 2010" by Jiuguang Wang, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Arc_de_Triomphe,_Paris_21_October_2010.jpg
+- ph-tbridge: "Tower Bridge London Feb 2006" by Diliff, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Tower_Bridge_London_Feb_2006.jpg
+- ph-liberty: "Statue of Liberty 7" by Elcobbola, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Statue_of_Liberty_7.jpg
+- ph-christ: "Christ the Redeemer - Cristo Redentor" by Arne Müseler / www.arne-mueseler.com, CC BY-SA 3.0 DE, https://commons.wikimedia.org/wiki/File:Christ_the_Redeemer_-_Cristo_Redentor.jpg

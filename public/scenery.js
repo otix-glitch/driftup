@@ -2,17 +2,17 @@
 // barriers and props. world.js falls back to its simple version if any of this can't load.
 'use strict';
 const SCAN_LOOKS = {
-  harbour: { ground: 'grass', relief: .17, wet: 1.12, rays: 1, rock: 'rock-a', tint: '#ffffff', avg: [.6, .58, .35], steep: [.09, .3], fog: '#d3dee6', near: 170, far: 1250, light: 1.14, amb: .5, sun3: [78, 82, 66], sunU: .593, road: '#cfd1d6', kerb: ['#d8452f', '#f4f1ea'], wall: ['#ffffff', '#ff8a70'], rise: [30, 330] },
+  harbour: { ground: 'grass', relief: .17, wet: 1.12, rays: 1, rock: 'rock-a', tint: '#c3cbb0', avg: [.6, .58, .35], steep: [.09, .3], fog: '#d3dee6', near: 170, far: 1250, light: 1.14, amb: .5, sun3: [78, 82, 66], sunU: .593, road: '#cfd1d6', kerb: ['#d8452f', '#f4f1ea'], wall: ['#ffffff', '#ff8a70'], rise: [30, 330] },
   dunes: { ground: 'desert', relief: .2, wet: 1.5, rays: 1.25, rock: 'rock-b', tint: '#ffffff', avg: [.83, .52, .31], steep: [.1, .3], fog: '#ecd0b0', near: 170, far: 1350, light: 1.2, amb: .5, sun3: [82, 52, 92], sunU: .607, road: '#d6c6ba', kerb: ['#f2ead9', '#2f7f86'], wall: ['#fff0da', '#8fd0d2'], rise: [46, 150] },
   alpine: { ground: 'snow', relief: .14, wet: 1.2, rays: .9, rock: 'rock-c', tint: '#ffffff', avg: [.78, .79, .79], steep: [.085, .24], fog: '#d9e2ee', near: 170, far: 1200, light: .84, amb: .53, sun3: [74, 70, 70], sunU: .637, road: '#b9c1cd', kerb: ['#cf3a34', '#f6f6f6'], wall: ['#8fa9d6', '#ffd66e'], rise: [40, 420] },
 };
 // the second track of each kind of land, at another time of day
 Object.assign(SCAN_LOOKS, {
-  port: { ...SCAN_LOOKS.harbour, fog: '#c9a9ae', near: 150, far: 1300, light: 1.16, amb: .46, sun3: [86, 44, 60], sunU: .633, sunCol: '#ffc48a', rays: .8, wet: .95, tint: '#fff0e2' },
+  port: { ...SCAN_LOOKS.harbour, fog: '#c9a9ae', near: 150, far: 1300, light: 1.16, amb: .46, sun3: [86, 44, 60], sunU: .633, sunCol: '#ffc48a', rays: .8, wet: .95, tint: '#cdc3ac' },
   canyon: { ...SCAN_LOOKS.dunes, fog: '#d3a9b0', near: 150, far: 1300, light: 1.1, amb: .54, sun3: [80, 46, 78], sunU: .598, sunCol: '#ffbfa6', rays: .7, tint: '#ffe6e0' },
   glacier: { ...SCAN_LOOKS.alpine, fog: '#d8cbb6', near: 170, far: 1300, light: .95, amb: .48, sun3: [82, 48, 66], sunU: .596, sunCol: '#ffd9a0', rays: .65, wet: 1.05 },
 });
-for (const [id, sky, o] of [['lagos', 'harbour', { fog: '#dcdccf', sunCol: '#fff0d0', land: .35 }], ['paris', 'port', { land: .3 }], ['newyork', 'harbour', { fog: '#cfd8e2', land: .3 }], ['london', 'port', { fog: '#c3c2cc', light: 1.02, amb: .54, land: .3 }], ['cairo', 'dunes', { land: .3 }], ['rome', 'port', { land: .45 }], ['dubai', 'canyon', { land: .25 }], ['tokyo', 'port', { fog: '#ccaeb8', land: .4 }], ['sanfran', 'harbour', { fog: '#d9e0e4', land: .8 }], ['rio', 'harbour', { land: 1 }]]) SCAN_LOOKS[id] = { ...SCAN_LOOKS[sky], ...o, sky };
+for (const [id, sky, o] of [['lagos', 'harbour', { fog: '#dcdccf', sunCol: '#fff0d0', land: .35 }], ['paris', 'port', { land: .3 }], ['newyork', 'harbour', { fog: '#cfd8e2', land: .3, tint: '#a5a59f' }], ['london', 'port', { fog: '#c3c2cc', light: 1.02, amb: .54, land: .3 }], ['cairo', 'dunes', { land: .3 }], ['rome', 'port', { land: .45 }], ['dubai', 'canyon', { land: .25, tint: '#f0d2b4' }], ['tokyo', 'port', { fog: '#ccaeb8', land: .4, tint: '#a39c98' }], ['sanfran', 'harbour', { fog: '#d9e0e4', land: .8 }], ['rio', 'harbour', { land: 1 }]]) SCAN_LOOKS[id] = { ...SCAN_LOOKS[sky], ...o, sky };
 const scanTex = n => ASSETS.scan.tex[n];
 const keep = m => { m.userData.keepMap = true; return m; };
 

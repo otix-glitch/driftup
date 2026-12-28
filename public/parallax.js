@@ -28,7 +28,7 @@ function roadMaterial(color, { paint = false, dry = false, size = 5.2, depth = .
       .replace('#include <map_fragment>', `
         vec3 toEye = eyeAt() - vW; float dist = length(toEye), k3 = min(1., pomRoad * 1.5) * (1. - smoothstep(18. * pomRoad, 42. * pomRoad + .1, dist)); toEye /= dist;
         vec2 ruv = vW.xz / ${size.toFixed(2)}, rdx = dFdx(ruv), rdy = dFdy(ruv); vec3 rn = vec3(0., 1., 0.); float shade = 1.;
-        float wide = texture2D(tG, vW.zx / 37.).r, worn = smoothstep(-.75, .35, sin(vW.x * .043 + 1.7 * sin(vW.z * .031)) + sin(vW.z * .057 + vW.x * .019) + (wide - .47) * 5.); // where the road is broken
+        float wide = texture2D(tG, vW.zx / 37.).r, worn = smoothstep(.55, 1.5, sin(vW.x * .043 + 1.7 * sin(vW.z * .031)) + sin(vW.z * .057 + vW.x * .019) + (wide - .47) * 5.); // where the road is broken
         
         #ifdef FAST
         float rough = (wide - .47) * 1.6;
@@ -44,7 +44,7 @@ function roadMaterial(color, { paint = false, dry = false, size = 5.2, depth = .
         }
         #endif
         vec3 plain = textureGrad(tG, ruv * ${(size / 3.4).toFixed(4)}, rdx * ${(size / 3.4).toFixed(4)}, rdy * ${(size / 3.4).toFixed(4)}).rgb, broken = textureGrad(tC, ruv, rdx, rdy).rgb;
-        diffuseColor.rgb *= mix(plain, broken * 1.12, mix(.1, 1., worn)) * (.6 + .85 * wide) * shade * mix(1., .5, damp);
+        diffuseColor.rgb *= mix(plain, broken * 1.12, mix(0., .85, worn)) * (.6 + .85 * wide) * shade * mix(1., .5, damp);
         ${paint ? '' : 'float lane = abs(vR.x), rub = exp(-pow((abs(mod(lane + 1.67, 6.67) - 3.33) - .85) * 2.4, 2.)); \n#ifdef FAST\nfloat streak = wide;\n#else\nfloat streak = texture2D(tG, vec2(vR.x * .6, vR.y * .011)).r;\n#endif\n diffuseColor.rgb *= 1. - rub * (.16 + .5 * smoothstep(.42, .56, streak)) - .1 * smoothstep(' + (ROAD - 1.6).toFixed(1) + ', ' + ROAD.toFixed(1) + ', lane); // rubber laid down where cars run'}`)
       .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
         if (wet > .01) { // standing water: wind on it, waves from the simulation, and the world mirrored in it
