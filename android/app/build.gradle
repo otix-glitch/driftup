@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+// Opens the live site full screen. Signing details come from the environment and are never kept here.
+android {
+    namespace 'com.otixgames.driftup'
+    compileSdk 36
+    defaultConfig { applicationId 'com.otixgames.driftup'; minSdk 23; targetSdk 36; versionCode 1; versionName '1.0' }
+    signingConfigs { release {
+        if (System.getenv('KEY_FILE')) { storeFile file(System.getenv('KEY_FILE')); storePassword System.getenv('KEY_PASS'); keyAlias 'driftup'; keyPassword System.getenv('KEY_PASS') }
+    } }
+    buildTypes { release { minifyEnabled false; if (System.getenv('KEY_FILE')) signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2' }

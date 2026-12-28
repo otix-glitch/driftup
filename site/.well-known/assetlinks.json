@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.otixgames.driftup",
+      "sha256_cert_fingerprints": [
+        "1F:08:66:F0:D9:0D:C2:E4:07:38:F6:39:B2:10:DE:AD:CF:CA:AB:39:02:4B:2D:70:A1:C4:70:E9:6C:F5:42:D1"
+      ]
+    }
+  }
+]

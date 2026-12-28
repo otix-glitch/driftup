@@ -17,6 +17,10 @@ Without the first two, online shows "not set up yet" and everything else works. 
 
 In Google Cloud, add the site's address (for example `https://your-site.vercel.app`) under **Authorized JavaScript origins**. No redirect address or client secret is needed.
 
+## Android app
+
+`android/` opens the live site full screen. Build with the Android SDK installed and the signing key outside this folder: `KEY_FILE=/path/driftup.keystore KEY_PASS=... gradle assembleRelease` in `android/`. Raise `versionCode` for each store release. `site/.well-known/assetlinks.json` must hold the fingerprint of the key that signs what players install, or a browser bar appears. If a store signs the app itself, add its fingerprint there too. Never commit the key.
+
 ## What is stored
 
 No accounts and no email addresses. A signed cookie holds a first name and a one-way tag for 14 days. Who is online lives in memory and one small table, and disappears a few minutes after they leave.
