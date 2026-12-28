@@ -31,8 +31,8 @@ vec4 flake(vec3 p, float size) { // tilt in xyz, coverage in w
 }`;
 const KITS = ['Street', 'GT', 'Hyper'], ACCENTS = ['#f4f4f4', '#15181c', '#f4f4f4', '#e8442e', '#ffc93c', '#15181c', '#35e0c8', '#ff5a2a'];
 function flakePaint(color, kit = 0) {
-  const c = new THREE.Color(COLORS[color]).multiplyScalar(.86), m = new THREE.MeshPhysicalMaterial({ color: c, metalness: .5, roughness: .36, envMapIntensity: .5, clearcoat: 1, clearcoatRoughness: .03 });
-  const tint = { value: c.clone().lerp(new THREE.Color('#ffffff'), .6) }, accent = { value: new THREE.Color(ACCENTS[color]) };
+  const c = new THREE.Color(COLORS[color] || color).multiplyScalar(.86), m = new THREE.MeshPhysicalMaterial({ color: c, metalness: .5, roughness: .36, envMapIntensity: .5, clearcoat: 1, clearcoatRoughness: .03 });
+  const tint = { value: c.clone().lerp(new THREE.Color('#ffffff'), .6) }, accent = { value: new THREE.Color(ACCENTS[color] || "#ffffff") };
   m.onBeforeCompile = s => {
     s.uniforms.flakeTint = tint; s.uniforms.accent = accent;
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vBody;\nvoid main() {\n vBody = position;');
@@ -242,8 +242,8 @@ function botInput(c, cars, t, lead) {
   let vmax = 200; const s = c.corner;
   for (let d = 2; d < 75; d += 4) { const k = Math.abs(t.k[mod(Math.round(c.prog + d / t.step), t.n)]), v = 1.95 * s / (k + 1.2 / TOP * s); vmax = Math.min(vmax, Math.sqrt(v * v + 2 * 24 * d)); }
   if (lead !== undefined) { const gap = (lead - c.prog) * t.step; c.pace = c.base * (1 + (c.chase ? clamp(gap / 700, -.09, .1) : clamp(gap / 900, -.06, .05))); }
-  c.nitro = Math.min(1, c.nitro + .0004);
-  if (c.nitro > .8 && vmax > 95 && !slow) c.useN = true; if (c.nitro < .1 || vmax < 70) c.useN = false;
+  const duel = c.chase && lead !== undefined && Math.abs(lead - c.prog) * t.step < 70; c.nitro = Math.min(1, c.nitro + (duel ? .0011 : .0004));
+  if (c.nitro > (duel ? .45 : .8) && vmax > 95 && !slow) c.useN = true; if (c.nitro < .1 || vmax < 70) c.useN = false;
   if (c.air) { const flip = c.showoff && c.launch > 11.5 && !c.onTwist && c.sp > -4.9 && (c.airT > .12 && c.airT < .95); return { gas: 0, brake: flip ? 1 : 0, steer: 0, drift: 0, nitro: false }; }
   if (!c.crash && Math.abs(c.f) < 3) c.stuck = (c.stuck || 0) + 1; else c.stuck = 0;
   if (c.stuck > 240) { respawn(c, t); c.stuck = 0; }

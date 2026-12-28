@@ -44,3 +44,7 @@ three.js r128 and GLTFLoader.js, MIT.
 - Oculus Audio Pack by Meta (https://github.com/facebookincubator/Meta-open-sound), CC BY 4.0: car engine slow and high loops, metal hit 04, sci-fi confirm, level up 01. Trimmed, levelled and looped.
 - Drift and skid sounds: made for this game. Kenney (kenney.nl), CC0: interface, impact and sci-fi sounds. Wyzowl SFX Kit, CC0: whooshes and coins.
 - OpenGameArt, CC0: qubodup (crash), Tim Rockk (announcer), GGBotNet (car door), and the authors of "rocket engine", "car engine start 01", "50 CC0 sci-fi SFX" and "75 CC0 breaking, falling, hit SFX".
+
+## Cars, logos and loading pictures
+- 87 more vehicles are built by factory.js from our own measurements and drawings. They are not scans or makers' models. Their badges are plain monograms.
+- The OTIX Games and DriftUp lettering (Barlow Condensed, OFL) and the loading pictures were made for this game; the pictures are taken inside it.

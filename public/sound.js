@@ -40,7 +40,7 @@ const SOUND = (() => {
   }
   // how each vehicle sounds: pitch, bass, brightness, electric whine
   const VOICES = { ferrari: [1.22, 0, 1.25], porsche: [1.12, 2, 1.1], bugatti: [.86, 6, 1.05], lamborghini: [1.16, 3, 1.25], mclaren: [1.06, 1, 1.15], dodge: [.72, 9, .9], toyota: [.95, 3, .95], audi: [.7, 0, .5, 1], bmw: [.93, 4, 1], nissan: [.98, 3, 1], honda: [1.1, -2, 1.1], keke: [1.34, -8, .7], bike: [1.55, -5, 1.4] };
-  const CARS = VEHICLES.map(v => VOICES[v.id] || [1, 0, 1]);
+  const CARS = VEHICLES.map(v => VOICES[v.id] || (v.elec ? [.7, 0, .5, 1] : [{ micro: 1.18, hatch: 1.12, bubble: 1.2, classic: 1.02, roadster: 1.12, sedan: .96, coupe: 1, muscle: .74, boxy: .8, pickup: .74, suv: .84, sports: .92, rear: 1.12, mid: 1.12, wedge: 1.16, hyper: 1.08 }[v.tag] + (v.i % 5 - 2) * .025, { muscle: 8, pickup: 7, boxy: 6, suv: 5, sports: 4, sedan: 3, micro: -6, bubble: -4 }[v.tag] || 1, { hyper: 1.25, mid: 1.2, wedge: 1.2, micro: .75, bubble: .7 }[v.tag] || 1]));
   function engine(e, c, t, vol, own, dt) {
     const v = CARS[c.kit] || CARS[1], s = Math.max(0, Math.hypot(c.vx || 0, c.vz || 0)), gear = Math.min(5, Math.floor(s / 12.5)); if (gear > e.gear && s > 4) { e.cut = .1; if (own) play('swish', .16, { rate: .7, gap: .3 }); } if (e.gear - gear !== 0) e.gear = gear; e.cut = Math.max(0, e.cut - dt);
     let rev = gear < 5 ? .3 + (s - gear * 12.5) / 12.5 * .62 + gear * .04 : .62 + Math.min(1, (s - 62.5) / 46) * .5; if (s < 2) rev = .06; if (c.air) rev += .16; if (c.drift) rev += .06; if (c.braking) rev -= .08; if (c.boost) rev += .08; if (e.cut) rev -= .14; if (c.crash) rev = .1;

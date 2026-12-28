@@ -42,7 +42,7 @@ function cabin(V, M = 34, per = 3) {
 // ---- the four painted views, packed into one picture. Everything is drawn for one side and mirrored
 const SKIN = { side: [0, 0, 1024, 288], top: [0, 288, 1024, 400], front: [0, 688, 512, 336], rear: [512, 688, 512, 336] }, MZ = 2.4, MX = 1.1, MY = 1.72;
 function skin(draw) {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const x = cv.getContext('2d'); x.lineJoin = x.lineCap = 'round';
+  const cv = document.createElement('canvas'); const q0 = DEVICE.half ? .5 : 1; cv.width = cv.height = 1024 * q0; const x = cv.getContext('2d'); x.scale(q0, q0); x.lineJoin = x.lineCap = 'round';
   const at = { side: (z, y) => [(z + MZ) / (2 * MZ) * 1024, (1 - y / MY) * 288], top: (z, q) => [(z + MZ) / (2 * MZ) * 1024, 288 + q / MX * 400], front: (q, y) => [q / MX * 512, 688 + (1 - y / MY) * 336], rear: (q, y) => [512 + q / MX * 512, 688 + (1 - y / MY) * 336] };
   const K = {}; for (const v in at) { const run = (p, round) => { x.save(); const R = SKIN[v]; x.beginPath(); x.rect(...R); x.clip(); x.beginPath(); const q = p.map(a => at[v](...a)); if (!round) q.forEach((a, i) => i ? x.lineTo(...a) : x.moveTo(...a)); else { const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; x.moveTo(...m(q[q.length - 1], q[0])); q.forEach((a, i) => x.quadraticCurveTo(...a, ...m(a, q[(i + 1) % q.length]))); } x.closePath(); };
     K[v] = (p, c, round) => { run(p, round); x.fillStyle = c; x.fill(); x.restore(); };
@@ -222,8 +222,11 @@ const VEHICLES = [
 VEHICLES.forEach(V => { V.speed = lerp(.965, 1.03, (V.stats[0] - 6) / 4); V.push = lerp(.9, 1.12, (V.stats[1] - 7) / 3); V.grip = lerp(.92, 1.1, (V.stats[2] - 5) / 5); });
 function vehicleShape(i) { const V = VEHICLES[i]; if (V.geo) return V.geo; const p = new Parts(); V.parts(p, V); return V.geo = { body: shell(V, 52, 2), cab: V.cab ? cabin(V, 26, 2) : null, trim: p.geo(), low: { body: shell(V, 22, 1), cab: V.cab ? cabin(V, 12, 1) : null } }; }
 
+let usedAt = 0; function tidyVehicles(keep, most) { // drop the shapes and paint of the cars longest out of use
+  const L = VEHICLES.map((V, i) => i).filter(i => VEHICLES[i].geo).sort((a, b) => (VEHICLES[a].at || 0) - (VEHICLES[b].at || 0)), gone = []; let n = L.length; for (const i of L) { if (n <= most) break; if (keep.has(i)) continue; const V = VEHICLES[i]; for (const g of [V.geo.body, V.geo.cab, V.geo.trim, V.geo.low.body, V.geo.low.cab, V.fineGeo?.body, V.fineGeo?.cab]) g?.dispose(); V.skinTex?.dispose(); V.geo = V.fineGeo = V.skinTex = null; gone.push(i); n--; } return gone;
+}
 function makeVehicle(color, id, ghost, fine = false, rider = 0) {
-  const V = VEHICLES[id], W = getWheels(), RM = rimFor(V), g = new THREE.Group(), body = new THREE.Group(), base = vehicleShape(id), G3 = fine ? V.fineGeo ||= { ...base, body: shell(V, 110, 5), cab: V.cab ? cabin(V, 60, 5) : null } : base; g.add(body);
+  VEHICLES[id].at = ++usedAt; const V = VEHICLES[id], W = getWheels(), RM = rimFor(V), g = new THREE.Group(), body = new THREE.Group(), base = vehicleShape(id), G3 = fine ? V.fineGeo ||= { ...base, body: shell(V, 110, 5), cab: V.cab ? cabin(V, 60, 5) : null } : base; g.add(body);
   const std = o => new THREE.MeshStandardMaterial(o), ghostM = ghost && new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .2, depthWrite: false }), brake = new THREE.MeshBasicMaterial({ color: '#8d1712' });
   const trim = plainLit(scanned(std({ vertexColors: true, metalness: .3, roughness: .5, envMapIntensity: .7 }), V.bike ? 'bike' : 'trim'), .14), rubber = plainLit(scanned(std({ vertexColors: true, metalness: .05, roughness: .85, envMapIntensity: .5 }), 'tyre'), .1), rimM = scanned(mirrored(std({ vertexColors: true, metalness: .75, roughness: .28, envMapIntensity: .9 }), .16, .6), 'rim'), blur = new THREE.MeshLambertMaterial({ map: ASSETS.car.blur, transparent: true, opacity: 0, depthWrite: false });
   const mesh = (geo, m, to) => { const o = new THREE.Mesh(geo, ghostM || m); o.castShadow = o.receiveShadow = !ghost; to.add(o); return o; };

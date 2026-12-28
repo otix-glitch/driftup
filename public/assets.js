@@ -19,7 +19,8 @@ async function loadAssets(progress) {
     const bin = Uint8Array.from(atob((await r.json()).glb), c => c.charCodeAt(0)), g = await new Promise((ok, no) => gl.parse(bin.buffer, '', ok, no)), o = {};
     g.scene.traverse(m => { if (m.isMesh) o[m.name] = m.geometry; }); return o;
   };
-  const tex = f => new Promise((ok, no) => tl.load('assets/' + f, t => { t.anisotropy = 4; ok(t); }, undefined, () => no(new Error(f))));
+  const tex = f => new Promise((ok, no) => tl.load('assets/' + f, t => { t.anisotropy = DEVICE.few ? 1 : 4; if (DEVICE.half && t.image.width >= 512) { const c = document.createElement('canvas'); c.width = t.image.width >> 1; c.height = t.image.height >> 1; c.getContext('2d').drawImage(t.image, 0, 0, c.width, c.height); t.image = c; } ok(t); }, undefined, () => no(new Error(f))));
+  job(new Promise((ok, no) => { const i = new Image(); i.onload = () => { ASSETS.cards = i; ok(); }; i.onerror = () => no(new Error('cards')); i.src = 'assets/cards.webp'; })); // small pictures of every car
   job(Promise.all([glb('wheel.json'), tex('p-rimblur.webp')]).then(([wheel, blur]) => { ASSETS.car = { wheel, blur }; }));
   job((async () => {
     const [geo, ...t] = await Promise.all([glb('rocks.json'), ...ROCK_SKINS.flatMap(n => [tex(n + '.jpg'), tex(n + '-n.jpg')])]);
