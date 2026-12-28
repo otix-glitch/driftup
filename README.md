@@ -25,6 +25,8 @@ Build with the Android SDK installed and the signing key outside this folder: `K
 
 ## What is stored
 
-No accounts and no email addresses. A signed cookie holds a first name and a one-way tag for 14 days. Who is online lives in memory and one small table, and disappears a few minutes after they leave.
+No email addresses. A signed cookie holds a first name and a one-way tag for 14 days. Who is online lives in memory and one small table, and disappears a few minutes after they leave. A signed-in player's progress is one row in `du_saves`, under that tag, until they delete it (Settings, in the game). `cloud.js` in the game merges progress from several devices.
+
+**Never change `SESSION_SECRET`.** The tag is made with it, so a new value signs everyone out and cuts every player off from their saved progress.
 
 See `CREDITS.md` for the makers of the models, music and sounds. Car makers' names and emblems belong to them.
