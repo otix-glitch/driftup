@@ -74,3 +74,11 @@ Cropped, straightened, recoloured or cut out, and used as textures. Each ph-*.we
 - ph-tbridge: "Tower Bridge London Feb 2006" by Diliff, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Tower_Bridge_London_Feb_2006.jpg
 - ph-liberty: "Statue of Liberty 7" by Elcobbola, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Statue_of_Liberty_7.jpg
 - ph-christ: "Christ the Redeemer - Cristo Redentor" by Arne Müseler / www.arne-mueseler.com, CC BY-SA 3.0 DE, https://commons.wikimedia.org/wiki/File:Christ_the_Redeemer_-_Cristo_Redentor.jpg
+
+## Real car models (Sketchfab)
+Slimmed down and fitted to the game's wheels; body colour changed in game.
+- Toyota Camry 2020, by ItsDiyor, CC Attribution: https://sketchfab.com/3d-models/236a5a6e2fa6420fbdf641f4800cd544
+- 2020 Renault Clio, by tonielpro520, CC Attribution: https://sketchfab.com/3d-models/4c528fefa4154004bbc6305faf71836c
+- 2020 Hyundai Grand i10 NIOS, by tonielpro520, CC Attribution: https://sketchfab.com/3d-models/1635e9b0f7254e1d8688f4316498bfad
+- 2023 Volkswagen Polo GTI, by tonielpro520, CC Attribution: https://sketchfab.com/3d-models/42af1df85fea476e8f74ee2930fcfa29
+- 2023 Toyota GR Corolla, by srineshchethiya, CC Attribution: https://sketchfab.com/3d-models/204283fa663d4ccea7f3bdfd1ba6680e
