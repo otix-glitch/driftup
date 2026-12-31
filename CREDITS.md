@@ -76,6 +76,9 @@ Cropped, straightened, recoloured or cut out, and used as textures. Each ph-*.we
 - ph-christ: "Christ the Redeemer - Cristo Redentor" by Arne Müseler / www.arne-mueseler.com, CC BY-SA 3.0 DE, https://commons.wikimedia.org/wiki/File:Christ_the_Redeemer_-_Cristo_Redentor.jpg
 
 ## Real car models (Sketchfab)
+- "Volkswagen Golf GTI 2021" by ItsDiyor, https://sketchfab.com/3d-models/82a55610817646539ce699a6aaa5dda0 (CC Attribution)
+- "Jeep Wrangler Sport S 1941 (2025)" by geyges, https://sketchfab.com/3d-models/5c9ab31f88f54c06a57a54e1ff8ba90d (Free Standard)
+- "Mclaren W1" by DRIVER-FIRE, https://sketchfab.com/3d-models/9b26fb01593e46eba8182e0a763722fa (CC Attribution)
 
 Each model was simplified for the game; windows were made black and the paint follows the player's colour.
 
@@ -143,14 +146,12 @@ Each model was simplified for the game; windows were made black and the paint fo
 - "GR86 low quality" by Dev365TH, https://sketchfab.com/3d-models/902a82c950064bc987f3536068df6949 (CC Attribution)
 - "Honda Civic Type R (FL5)" by GT Cars: Hyperspeed, https://sketchfab.com/3d-models/2f54931a83744e048cacc3886d6cf5da (CC Attribution)
 - "Jaguar F-Type" by GT Cars: Hyperspeed, https://sketchfab.com/3d-models/b338091497c64d31bef9bd7de49ade81 (CC Attribution)
-- "Jeep Wrangler 3D Model" by Suyog modak, https://sketchfab.com/3d-models/531f120594d946be8cd9d87b5095f856 (CC Attribution)
 - "Lamborghini Aventador" by BlackCube, https://sketchfab.com/3d-models/2263b49846d840618046538012720c59 (CC Attribution)
 - "Lamborghini Huracan Twin Turbo [LOST]" by Black Snow, https://sketchfab.com/3d-models/1d3809ea5a6749d9864ec4c32511d716 (CC Attribution)
 - "Lotus Emira 2022 | www.vecarz.com" by vecarz, https://sketchfab.com/3d-models/833504e99cc44c3c9bb8a7f8dcd5e718 (CC Attribution)
 - "Maserati-ghibli-hybrid" by kirilltarasov293, https://sketchfab.com/3d-models/ef6c3f832995433a83f3938ba19a6d34 (CC Attribution)
 - "Mazda RX-7" by wallon, https://sketchfab.com/3d-models/45cb02e634ed477a9a04bb19813443f2 (CC Attribution)
 - "McLaren Senna Free" by Black Snow, https://sketchfab.com/3d-models/ea3e43a6eb004853a87fe9c58422eb96 (CC Attribution)
-- "Mclaren W1" by Ricy, https://sketchfab.com/3d-models/b4183ce6d52a4a8796b82481f2fc8119 (CC Attribution)
 - "Mercedes-AMG C 63 Coupe S (W205)" by GT Cars: Hyperspeed, https://sketchfab.com/3d-models/c8f54d07a4ca451ebc4a15f27a4230c3 (CC Attribution)
 - "Mercedes-Benz AMG-GT 2015" by Márcio Meireles, https://sketchfab.com/3d-models/4d9e0a8cf9a844149bf6630da83eb97b (CC Attribution)
 - "Mersedes-Benz G63 AMG" by Black Snow, https://sketchfab.com/3d-models/e5e2a1d2238048a1a494b3df983c16bb (CC Attribution)
