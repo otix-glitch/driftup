@@ -13,11 +13,15 @@ Object.assign(SCAN_LOOKS, {
   glacier: { ...SCAN_LOOKS.alpine, fog: '#d8cbb6', near: 170, far: 1300, light: .95, amb: .48, sun3: [82, 48, 66], sunU: .596, sunCol: '#ffd9a0', rays: .65, wet: 1.05 },
 });
 for (const [id, sky, o] of [['lagos', 'harbour', { fog: '#dcdccf', sunCol: '#fff0d0', land: .35 }], ['paris', 'port', { land: .3 }], ['newyork', 'harbour', { fog: '#cfd8e2', land: .3, tint: '#a5a59f' }], ['london', 'port', { fog: '#c3c2cc', light: 1.02, amb: .54, land: .3 }], ['cairo', 'dunes', { land: .3 }], ['rome', 'port', { land: .45 }], ['dubai', 'canyon', { land: .25, tint: '#f0d2b4' }], ['tokyo', 'port', { fog: '#ccaeb8', land: .4, tint: '#a39c98' }], ['sanfran', 'harbour', { fog: '#d9e0e4', land: .8 }], ['rio', 'harbour', { land: 1 }]]) SCAN_LOOKS[id] = { ...SCAN_LOOKS[sky], ...o, sky };
+// Golden hour: the last light of the day on any track. The sun sits low and warm, shadows run long, the shade
+// turns blue and the haze glows. Same road, same race.
+const DAYLIGHT = { ...SCAN_LOOKS }, TINT = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
+function timeOfDay(id, gold) { const D = DAYLIGHT[id]; SCAN_LOOKS[id] = !gold ? D : { ...D, sky: 'gold', sunU: .613, sun3: [86, 33, 62], sunCol: '#ffa552', light: D.light * 1.32, amb: D.amb * .86, fog: TINT(D.fog, '#e2ae7c', .72), near: 120, far: Math.min(D.far, 1200), rays: 1.05, gold: true }; }
 const scanTex = n => ASSETS.scan.tex[n];
 const keep = m => { m.userData.keepMap = true; return m; };
 
 function skyDome(id, radius) { // the photo covers from straight up to just under the horizon
-  const L = SCAN_LOOKS[id], m = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 24, 0, Math.PI * 2, 0, Math.PI * .53), new THREE.MeshBasicMaterial({ map: scanTex('sky-' + (L.sky || id)), side: THREE.BackSide, fog: false, depthWrite: false }));
+  const L = SCAN_LOOKS[id], m = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 24, 0, Math.PI * 2, 0, Math.PI * .53), new THREE.MeshBasicMaterial({ map: scanTex('sky-' + (L.sky || id)), color: L.gold ? '#dcd6d0' : '#ffffff', side: THREE.BackSide, fog: false, depthWrite: false }));
   const a = L.sunU * Math.PI * 2; m.rotation.y = Math.atan2(L.sun3[0], L.sun3[2]) - Math.atan2(-Math.cos(a), Math.sin(a)); m.renderOrder = 3; return keep(m); // photo's sun lines up with the light
 }
 
@@ -55,7 +59,7 @@ function groundMaterial(L, sea, bare = false) { // bare: rock all over, for the 
 function buildScannedWorld(def) {
   const t = sampleTrack(def), L = SCAN_LOOKS[def.id], R = rng(def.seed * 97), g = new THREE.Group(), A = ASSETS.scan, sea = def.biome === 'harbour', H0 = A.hills[def.biome], WIDE = SPREAD / 1.22, H = { ...H0, size: H0.size * WIDE, cx: H0.cx * WIDE, cz: H0.cz * WIDE }, long = clamp(t.len / 1800, 1, 3), flip = def.id !== def.biome && !sea;
   Object.assign(def.look, { fog: L.fog, light: L.light, amb: L.amb, sun3: L.sun3, rays: L.rays, sun: L.sunCol || (def.biome === 'dunes' ? '#ffdcb4' : '#fff4e2') });
-  g.userData.fog = new THREE.Fog(L.fog, L.near, L.far); POM.sun.value.set(...L.sun3).normalize(); RIPPLE.wet.value = L.wet;
+  g.userData.fog = new THREE.Fog(L.fog, L.near, L.far); POM.sun.value.set(...L.sun3).normalize(); RIPPLE.wet.value = waterLine(L.wet);
   let cx = 0, cz = 0; for (let i = 0; i < t.n; i++) { cx += t.x[i] / t.n; cz += t.z[i] / t.n; }
   const X = Float32Array.from(t.x), Z = Float32Array.from(t.z), near = (x, z) => { let b = 1e9, k = 0; for (let i = 0; i < t.n; i += 9) { const d = (x - X[i]) ** 2 + (z - Z[i]) ** 2; if (d < b) { b = d; k = i; } } const c = k; for (let j = c - 8; j <= c + 8; j += 2) { const i = mod(j, t.n), d = (x - X[i]) ** 2 + (z - Z[i]) ** 2; if (d < b) { b = d; k = i; } } return [Math.sqrt(b), k]; };
   const raw = (x, z) => { if (flip) [x, z] = [H.cx + (z - H.cz), H.cz + (x - H.cx)]; const s = H.size / (H.n - 1), u = clamp((x - H.cx + H.size / 2) / s, 0, H.n - 1.001), v = clamp((z - H.cz + H.size / 2) / s, 0, H.n - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = (i, j) => H.h[j * H.n + i] / H.k; return lerp(lerp(q(i, j), q(i + 1, j), a), lerp(q(i, j + 1), q(i + 1, j + 1), a), b); }, real = (x, z) => { const h = raw(x, z); return h > 0 ? h * (L.land ?? 1) : h; };

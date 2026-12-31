@@ -34,6 +34,7 @@ The water, the car, ramp and grandstand shapes (their surfaces are scanned), pai
 ## Code
 three.js r128 and GLTFLoader.js, MIT.
 - Poly Haven (https://polyhaven.com), CC0, skies for the second set of tracks: belfast_sunset_puresky, qwantani_dusk_2_puresky, evening_road_01_puresky.
+- Poly Haven (https://polyhaven.com), CC0, the golden hour sky, colour graded: wasteland_clouds_puresky.
 - Vehicle bodies (vehicles.js): modelled for this game after photographs on Wikimedia Commons, used only for reference. Maker names are trademarks of their owners; no affiliation. Car Concept is now used for the wheels only.
 - Vehicle surfaces: ambientCG (https://ambientcg.com), CC0: Leather037, Fabric086 (photographed), Fabric004 (carbon weave, procedural). Poly Haven, CC0: rubberized_track, metal_plate, dirty_concrete.
 - Driver figure: MakeHuman base mesh, targets and rig (https://github.com/makehumancommunity/makehuman), CC0; posed, simplified and dressed for this game.

@@ -80,7 +80,7 @@ function stepHeight(c, inp, dt, t) {
 const times = n => ['', '', 'Double ', 'Triple ', 'Quad '][Math.min(4, n)];
 function land(c, g, climb, flown) {
   c.pitch = wrapAngle(c.pitch); c.roll = wrapAngle(c.roll); if (Math.abs(c.pitch) > Math.PI / 2) { c.pitch = wrapAngle(c.pitch - Math.PI); c.roll = wrapAngle(c.roll - Math.PI); c.yaw = wrapAngle(c.yaw + Math.PI); }
-  const up = Math.cos(c.pitch) * Math.cos(c.roll), hit = climb - c.vy; c.y = g; c.air = false; c.bump = Math.max(c.bump, Math.min(.8, hit / 26)); c.squash = Math.min(.16, hit * .011); c.dust = 1;
+  const up = Math.cos(c.pitch) * Math.cos(c.roll), hit = climb - c.vy; c.y = g; c.air = false; c.bump = Math.max(c.bump, Math.min(.8, hit / 26)); c.squash = Math.min(.16, hit * .011); c.dust = 1; c.landed = { v: hit, tilt: c.pitch, bad: up < .35 };
   if (up < .35) { if (mighty(c)) { c.pitch = c.roll = 0; c.vy = climb; return; } crash(c, hit); return; }
   c.vy = climb; const flips = Math.round(Math.abs(c.sp) / 6.283 - .08), rolls = Math.round(Math.abs(c.sr) / 6.283 - .08), spins = Math.round(Math.abs(c.sy) / 6.283 - .1), names = [];
   if (up < .78) { const k = .7; c.vx *= k; c.vz *= k; c.event = { text: 'Rough landing' }; return; }

@@ -7,7 +7,7 @@ const LEAF_LIGHT = { 'island-a': [1, '#cfe85a'], 'island-b': [1, '#d8ea5c'], 'fi
 const SUNLIGHT = { value: new THREE.Color(1, 1, 1) };
 // width of one view / its height, as baked: eight views, 45 degrees apart, in a 4 x 2 sheet
 const TREE_SHEETS = { 'island-a': 1.051, 'island-b': 1.48, 'quiver-a': .475, 'quiver-b': .617, 'fir-a': .653, 'fir-b': .597, ship: .966 };
-const SCAN_TEX = ['t-road', 't-crack', 't-crack-h', 't-grass-h', 't-desert-h', 't-snow-h', 't-rock-a-h', 't-rock-b-h', 't-rock-c-h', 't-concrete-h', 't-planks-h', 'f-apart-h', 'f-brick-h', 't-grass', 't-sand', 't-desert', 't-snow', 't-rock-a', 't-rock-b', 't-rock-c', 't-concrete', 't-planks', 't-plate', 't-steel', 't-roof', 't-ripple', 'f-apart', 'f-brick', 'sky-harbour', 'sky-dunes', 'sky-alpine', 'sky-port', 'sky-canyon', 'sky-glacier', 'p-barrier', 'p-cliff', 'p-bottle', 'p-tyre', 'p-fort-wall', 'p-fort-trim', 'o-drum', 'o-keg', 'o-crate', 'c-one', 'c-two'];
+const SCAN_TEX = ['t-road', 't-crack', 't-crack-h', 't-grass-h', 't-desert-h', 't-snow-h', 't-rock-a-h', 't-rock-b-h', 't-rock-c-h', 't-concrete-h', 't-planks-h', 'f-apart-h', 'f-brick-h', 't-grass', 't-sand', 't-desert', 't-snow', 't-rock-a', 't-rock-b', 't-rock-c', 't-concrete', 't-planks', 't-plate', 't-steel', 't-roof', 't-ripple', 'f-apart', 'f-brick', 'sky-harbour', 'sky-dunes', 'sky-alpine', 'sky-port', 'sky-canyon', 'sky-glacier', 'sky-gold', 'p-barrier', 'p-cliff', 'p-bottle', 'p-tyre', 'p-fort-wall', 'p-fort-trim', 'o-drum', 'o-keg', 'o-crate', 'c-one', 'c-two'];
 const ROCK_SKINS = ['boulder', 'karoo-a', 'karoo-b', 'karoo-c', 'moss'];
 
 async function loadAssets(progress) {
@@ -20,7 +20,7 @@ async function loadAssets(progress) {
     g.scene.traverse(m => { if (m.isMesh) o[m.name] = m.geometry; }); return o;
   };
   const tex = f => new Promise((ok, no) => tl.load('assets/' + f, t => { t.anisotropy = DEVICE.few ? 1 : 4; if (DEVICE.half && t.image.width >= 512) { const c = document.createElement('canvas'); c.width = t.image.width >> 1; c.height = t.image.height >> 1; c.getContext('2d').drawImage(t.image, 0, 0, c.width, c.height); t.image = c; } ok(t); }, undefined, () => no(new Error(f))));
-  job(new Promise((ok, no) => { const i = new Image(); i.onload = () => { ASSETS.cards = i; ok(); }; i.onerror = () => no(new Error('cards')); i.src = 'assets/cards.webp'; })); // small pictures of every car
+  job(new Promise((ok, no) => { const i = new Image(); i.onload = () => { ASSETS.cards = i; ok(); }; i.onerror = () => no(new Error('cards')); i.src = 'assets/cards-2.webp'; })); // small pictures of every car
   job(Promise.all([glb('wheel.json'), tex('p-rimblur.webp')]).then(([wheel, blur]) => { ASSETS.car = { wheel, blur }; }));
   job((async () => {
     const [geo, ...t] = await Promise.all([glb('rocks.json'), ...ROCK_SKINS.flatMap(n => [tex(n + '.jpg'), tex(n + '-n.jpg')])]);

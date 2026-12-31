@@ -22,7 +22,7 @@ const pomUniforms = s => Object.assign(s.uniforms, { pomOn: POM.on, pomSun: POM.
 function roadMaterial(color, { paint = false, dry = false, size = 5.2, depth = .1 } = {}) {
   const m = new THREE.MeshStandardMaterial({ color, roughness: .9, metalness: 0, envMapIntensity: .3, ...(paint ? { vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } : {}) }), D = (depth / size).toFixed(5);
   m.onBeforeCompile = s => {
-    pomUniforms(s); Object.assign(s.uniforms, { mirrorMap: MIRROR, rip: RIPPLE.tex, ripAt: RIPPLE.at, ripTime: RIPPLE.time, wetLine: RIPPLE.wet, tW: { value: scanTex('t-ripple') }, pomRoad: POM.road, tG: { value: scanTex('t-road') }, tC: { value: scanTex('t-crack') }, tH: { value: scanTex('t-crack-h') } });
+    pomUniforms(s); Object.assign(s.uniforms, { mirrorMap: MIRROR, rip: RIPPLE.tex, ripAt: RIPPLE.at, ripTime: RIPPLE.time, wetLine: RIPPLE.wet, pudMap: PUDDLE.tex, tW: { value: scanTex('t-ripple') }, pomRoad: POM.road, tG: { value: scanTex('t-road') }, tC: { value: scanTex('t-crack') }, tH: { value: scanTex('t-crack-h') } });
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vW; varying vec2 vR;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vR = uv; vW = (modelMatrix * vec4(position, 1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('void main() {', POM_GLSL + PUDDLE_GLSL + '\nuniform samplerCube mirrorMap; uniform sampler2D rip, tW; uniform vec2 ripAt; uniform float ripTime; varying vec2 vR; uniform float pomRoad; uniform sampler2D tG, tC, tH; varying vec3 vW;\nvoid main() {')
       .replace('#include <map_fragment>', `
@@ -35,7 +35,7 @@ function roadMaterial(color, { paint = false, dry = false, size = 5.2, depth = .
         #else
         float rough = (texture2D(tG, vW.xz / 9.).r - .47) * 1.6;
         #endif
-        float wet = puddle(vW.xz, rough) * ${dry ? '0.' : '1.'}, damp = smoothstep(wetLine - .3, wetLine + .1, sin(vW.x * .11 + 1.7 * sin(vW.z * .07)) + sin(vW.z * .13 + 1.1 * sin(vW.x * .09)) + .5 * sin((vW.x + vW.z) * .31) + rough) * ${dry ? '0.' : '1.'}; k3 *= 1. - wet;
+float low = basin(vW.xz) + rough * .022, wet = smoothstep(wetLine, wetLine + .035, low) * ${dry ? '0.' : '1.'}, deep = smoothstep(wetLine + .02, 1., low), damp = smoothstep(wetLine - .11, wetLine + .005, low + rough * .05) * ${dry ? '0.' : '1.'}; k3 *= 1. - wet;
         #ifndef FAST
         if (k3 > .01) {
           float lod = pomLod(rdx, rdy) + 1., d = ${D} * k3 * mix(.12, 1., worn);
@@ -44,14 +44,14 @@ function roadMaterial(color, { paint = false, dry = false, size = 5.2, depth = .
         }
         #endif
         vec3 plain = textureGrad(tG, ruv * ${(size / 3.4).toFixed(4)}, rdx * ${(size / 3.4).toFixed(4)}, rdy * ${(size / 3.4).toFixed(4)}).rgb, broken = textureGrad(tC, ruv, rdx, rdy).rgb;
-        diffuseColor.rgb *= mix(plain, broken * 1.12, mix(0., .85, worn)) * (.6 + .85 * wide) * shade * mix(1., .5, damp);
+        diffuseColor.rgb *= mix(plain, broken * 1.12, mix(0., .85, worn)) * (.6 + .85 * wide) * shade * mix(1., .48, damp);
         ${paint ? '' : 'float lane = abs(vR.x), rub = exp(-pow((abs(mod(lane + 1.67, 6.67) - 3.33) - .85) * 2.4, 2.)); \n#ifdef FAST\nfloat streak = wide;\n#else\nfloat streak = texture2D(tG, vec2(vR.x * .6, vR.y * .011)).r;\n#endif\n diffuseColor.rgb *= 1. - rub * (.16 + .5 * smoothstep(.42, .56, streak)) - .1 * smoothstep(' + (ROAD - 1.6).toFixed(1) + ', ' + ROAD.toFixed(1) + ', lane); // rubber laid down where cars run'}`)
       .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
         if (wet > .01) { // standing water: wind on it, waves from the simulation, and the world mirrored in it
           vec2 g = (texture2D(tW, vW.xz * .23 + ripTime * vec2(.035, .021)).rg + texture2D(tW, vW.zx * .31 - ripTime * vec2(.027, .04)).rg - 1.) * .06, ru = (vW.xz - ripAt) / ${RIPPLE.size.toFixed(1)} + .5; vec2 inside = smoothstep(vec2(0.), vec2(.05), ru) * smoothstep(vec2(0.), vec2(.05), 1. - ru); float e = 1. / 256.;
           if (inside.x * inside.y > 0.) g += vec2(texture2D(rip, ru - vec2(e, 0.)).r - texture2D(rip, ru + vec2(e, 0.)).r, texture2D(rip, ru - vec2(0., e)).r - texture2D(rip, ru + vec2(0., e)).r) * 1.35 * inside.x * inside.y;
           vec3 wn = normalize(vec3(g.x, 1., g.y)), ray = reflect(-toEye, wn); ray.y = abs(ray.y); vec3 seen = textureCube(mirrorMap, ray).rgb; float fres = mix(.2, .96, pow(1. - max(dot(toEye, wn), 0.), 3.));
-          outgoingLight = mix(outgoingLight, mix(outgoingLight * .5, seen, fres) + pow(max(dot(ray, pomSun), 0.), 240.) * 1.6, wet); }
+          outgoingLight = mix(outgoingLight, mix(outgoingLight * mix(.85, .32, deep), seen, fres * mix(.72, 1., deep)) + pow(max(dot(ray, pomSun), 0.), 240.) * 1.6, wet); }
         gl_FragColor = vec4( outgoingLight, diffuseColor.a );`)
       .replace('#include <normal_fragment_maps>', 'normal = normalize(mix(normal, normalize((viewMatrix * vec4(rn, 0.)).xyz), .85));');
   };
