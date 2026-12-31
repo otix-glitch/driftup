@@ -83,12 +83,6 @@
 "user": "Danut_Stanciu",
 "license": "CC Attribution"
 },
-"rs3": {
-"uid": "d567807ce57e415ba9a1ffdf07e0cf5b",
-"name": "low-poly \u0160koda Octavia RS 2020",
-"user": "D_U",
-"license": "CC Attribution"
-},
 "m2": {
 "uid": "394feedd0a0742c595917c7b0f6edcad",
 "name": "BMW M2",
@@ -99,12 +93,6 @@
 "uid": "c8f54d07a4ca451ebc4a15f27a4230c3",
 "name": "Mercedes-AMG C 63 Coupe S (W205)",
 "user": "GT Cars: Hyperspeed",
-"license": "CC Attribution"
-},
-"rcf": {
-"uid": "2cb8265d1ce84bc4a3145ce641c1435f",
-"name": "Lexus RC F (USC10)",
-"user": "Mona x Supercars",
 "license": "CC Attribution"
 },
 "gr86": {
@@ -177,12 +165,6 @@
 "uid": "e17e438f076f4427a58d93aa779edaed",
 "name": "Audi R8",
 "user": "wallon",
-"license": "CC Attribution"
-},
-"nsx": {
-"uid": "1cc15628a00a4739a6b6c01128927c8d",
-"name": "Honda NSX 1990",
-"user": "Lexyc16",
 "license": "CC Attribution"
 },
 "vantage": {
@@ -496,5 +478,65 @@
 "name": "2006 Lotus Elise 111R",
 "user": "ActsOfDoge",
 "license": "Free Standard"
+},
+"rcf": {
+"uid": "1e3a80ea410343cc8bdb836b15bfcb6f",
+"name": "2023 Lexus RC F Performance Package",
+"user": "adrianaflak09",
+"license": "CC Attribution"
+},
+"rs3": {
+"uid": "77d3dcacacb7413e9685a27f77f651f8",
+"name": "2018 Audi RS 3 Sportback",
+"user": "Galaxy Car Showroom",
+"license": "CC Attribution"
+},
+"porsche": {
+"uid": "bbb0f6181a52416bb776713cfd4987dd",
+"name": "2023 Porsche 911 GT3 RS (992)",
+"user": "supercarmodels",
+"license": "CC Attribution"
+},
+"fordgt": {
+"uid": "300aedef620645c9b7213949041e807f",
+"name": "2017 Ford GT",
+"user": "DisneyCars",
+"license": "CC Attribution"
+},
+"tuatara": {
+"uid": "fdeb679d382444d4bcb4547752ec88ad",
+"name": "SSC Tuatara Striker",
+"user": "kevin",
+"license": "CC Attribution"
+},
+"beetle": {
+"uid": "a23fa370d29048ebb1e46a74441b34ee",
+"name": "2006 Volkswagen New Beetle",
+"user": "tonielpro520",
+"license": "CC Attribution"
+},
+"focus": {
+"uid": "0216bf91e4184083b5af0f74ee9226d7",
+"name": "2016 Ford Focus RS",
+"user": "adrianaflak09",
+"license": "CC Attribution"
+},
+"stinger": {
+"uid": "bd8fe7b7fcd343d5be21aac8c06826a4",
+"name": "2018 Kia Stinger",
+"user": "ActsOfDoge",
+"license": "Free Standard"
+},
+"model3": {
+"uid": "596bbf266fce430181e6d0e2b1903364",
+"name": "Tesla Model 3 2020",
+"user": "ItsDiyor",
+"license": "CC Attribution"
+},
+"plaid": {
+"uid": "2f23bc6da9d84630997ae3927469b5ca",
+"name": "2023 Tesla Model S Plaid",
+"user": "twr422",
+"license": "CC Attribution"
 }
 }
