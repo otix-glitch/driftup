@@ -8,13 +8,14 @@ const SOUND = (() => {
   const bytes = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
   const decode = d => new Promise((ok, no) => { const p = ac.decodeAudioData(d, ok, no); if (p && p.then) p.then(ok, no); });
   const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
-  const files = fetch('assets/sounds.json').then(r => r.ok ? r.json() : null).catch(() => null);
+  let bank0 = null; const files = () => bank0 ||= fetch('assets/sounds.json').then(r => r.ok ? r.json() : null).catch(() => null); // fetched when sound is switched on, or soon after the game is up, never in the way of loading it
+  addEventListener('load', () => setTimeout(files, 6000));
   function start() {
     if (ac) { if (ac.state === 'suspended' && !document.hidden) ac.resume().catch(() => {}); return; }
     try { ac = new (self.AudioContext || self.webkitAudioContext)(); } catch { return; }
     const lim = ac.createDynamicsCompressor(); lim.threshold.value = -12; lim.knee.value = 8; lim.ratio.value = 8; lim.attack.value = .004; lim.release.value = .18; post = gain(.62, ac.destination); lim.connect(post);
     out = gain(0, lim); fx = gain(1, out); voice = gain(1, out); duckF = ac.createBiquadFilter(); duckF.type = 'lowpass'; duckF.frequency.value = 20000; duckF.connect(out); air = gain(1, duckF); low = ac.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 160; low.connect(air); tone = ac.createBiquadFilter(); tone.type = 'highshelf'; tone.frequency.value = 2600; tone.connect(low); mus = gain(0, tone); drums = gain(0, duckF); apply(); if (ac.audioWorklet) ac.audioWorklet.addModule('grains.js').then(() => { grain = new AudioWorkletNode(ac, 'grains', { numberOfInputs: 0, numberOfOutputs: 3, outputChannelCount: [1, 1, 1] }); granular(); }).catch(() => { grain = null; }); // without it, engines fall back to the two loops
-    files.then(async f => { if (!f) return; await Promise.all(Object.entries(f).map(async ([k, v]) => { try { const b = await decode(bytes(v.mp3)); let from = 0; if (!v.loop) { const d = b.getChannelData(0); while (from < d.length && Math.abs(d[from]) < .004) from++; } bank[k] = { b, loop: v.loop, from: from / b.sampleRate }; } catch {} })); build(); ready = true; granular(); if (!racingNow) play('go', .5); });
+    files().then(async f => { if (!f) return; await Promise.all(Object.entries(f).map(async ([k, v]) => { try { const b = await decode(bytes(v.mp3)); let from = 0; if (!v.loop) { const d = b.getChannelData(0); while (from < d.length && Math.abs(d[from]) < .004) from++; } bank[k] = { b, loop: v.loop, from: from / b.sampleRate }; } catch {} })); build(); ready = true; granular(); if (!racingNow) play('go', .5); });
     if (wanted) { const w = wanted; wanted = null; music(w); }
   }
   let racingNow = false;

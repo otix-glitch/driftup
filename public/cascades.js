@@ -61,6 +61,7 @@ class Cascades {
     this.every = [1, 2, 5]; this.lights = CASCADES.map((c, i) => {
       const l = i ? new THREE.DirectionalLight('#000', 0) : sun, s = l.shadow, texel = c.r * 2 / size, depth = c.r + 115; l.castShadow = true; s.mapSize.set(size, size);
       Object.assign(s.camera, { left: -c.r, right: c.r, top: c.r, bottom: -c.r, near: 1, far: depth + c.r + 70 }); s.camera.updateProjectionMatrix(); s.bias = -(.012 + texel * .9) / s.camera.far; s.normalBias = .012 + texel * 1.1; // looser for coarser maps
+      if (i === 2) s.camera.layers.set(2); // shadow caching: the far map holds only the world that never moves, so it is redrawn only when it has to move
       if (i) scene.add(l, l.target); return Object.assign(l, { texel, depth, at: new THREE.Vector3(1e9, 0, 0) });
     });
     this.f = new THREE.Vector3(); this.x = new THREE.Vector3(); this.y = new THREE.Vector3(); this.p = new THREE.Vector3(); this.n = 0;
@@ -71,7 +72,7 @@ class Cascades {
     const { f, x, y, p } = this; cam.getWorldDirection(f); f.y = 0; f.normalize(); x.set(0, 1, 0).cross(dir).normalize(); y.copy(dir).cross(x); this.n++;
     this.lights.forEach((l, i) => {
       p.copy(cam.position).addScaledVector(f, CASCADES[i].ahead); p.y -= 2; const u = p.dot(x), v = p.dot(y), t = l.texel; p.addScaledVector(x, Math.round(u / t) * t - u).addScaledVector(y, Math.round(v / t) * t - v); // move in whole texels, or edges crawl
-      const s = l.shadow; if (i) { s.autoUpdate = all || !s.map || this.n % this.every[i] === i - 1 || p.distanceTo(l.at) > (i === 1 ? 9 : 26); if (!s.autoUpdate) return; }
+      const s = l.shadow; if (i) { s.autoUpdate = all || !s.map || (i === 1 ? this.n % this.every[1] === 0 || p.distanceTo(l.at) > 9 : p.distanceTo(l.at) > 24); if (!s.autoUpdate) return; }
       l.at.copy(p); l.target.position.copy(p); l.position.copy(p).addScaledVector(dir, l.depth);
     });
   }

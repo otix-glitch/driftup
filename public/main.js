@@ -86,7 +86,7 @@ let career = cleanSave(store.get('career', null)), event = null; const keepCaree
 let world, T, env, screen = 'home';
 function loadTrack(i, gold = S.gold) {
   if (S.track === i && S.gold === gold && world) return; S.gold = gold; if (ASSETS.scan) timeOfDay(TRACKS[i].id, gold); S.bottles = []; if (S.bottleMesh) { scene.remove(S.bottleMesh); S.bottleMesh.children.forEach(m => m.material.dispose()); S.bottleMesh = null; } if (world) { scene.remove(world); disposeWorld(world); }
-  S.track = i; const L = TRACKS[i].look; world = buildWorld(TRACKS[i]); T = TRACKS[i].t; S.T = T; scene.add(world); S.bottleMesh = bottleMesh(T.bottles.length); scene.add(S.bottleMesh); scene.fog = world.userData.fog; scene.background = new THREE.Color(L.fog); env?.dispose(); env = reflections(renderer, L); scene.environment = env.texture;
+  S.track = i; cascades.lights.forEach(l => l.at.set(1e9, 0, 0)); const L = TRACKS[i].look; world = buildWorld(TRACKS[i]); T = TRACKS[i].t; S.T = T; scene.add(world); S.bottleMesh = bottleMesh(T.bottles.length); scene.add(S.bottleMesh); scene.fog = world.userData.fog; scene.background = new THREE.Color(L.fog); env?.dispose(); env = reflections(renderer, L); scene.environment = env.texture;
   sun.color.set(L.sun); sun.intensity = L.light; SUNLIGHT.value.set(L.sun); hemi.intensity = L.amb; hemi.color.set(gold ? '#a9bdf0' : '#d6e4ff'); hemi.groundColor.set(gold ? '#c08a5c' : '#a8977c'); renderer.setClearColor(L.fog); quicken(world); quicken(S.bottleMesh);
 }
 function clearCars() { relayEnd(); singleEnd(); for (const c of S.cars) { if (c.trail) { scene.remove(c.trail.mesh); c.trail.mesh.geometry.dispose(); c.trail.mesh.material.dispose(); } scene.remove(c.mesh); c.mesh.traverse(o => { if (o.isMesh) { if (o.material.map && !o.userData.keepMap) { o.material.map.dispose(); } o.material.dispose(); } }); } S.cars = []; if (S.ghost) { scene.remove(S.ghost.mesh); S.ghost = null; } }
@@ -127,16 +127,21 @@ function begin(mode, track, laps) {
   $('results').hidden = $('pause').hidden = true; document.body.classList.toggle('racing', mode !== 'attract'); document.body.classList.toggle('clean', !prefs.full); document.body.classList.toggle('onelap', laps < 2 || laps > 50); document.body.classList.toggle('timed', mode === 'trial' || event?.kind === 'time' && mode === 'race'); if (mode !== 'attract') { document.activeElement?.blur?.(); final = false; SOUND.stop(.3); P('reveal', .8, { wait: .15 }); opening(track); SOUND.ahead(nextSong(mode)); SOUND.pace(1); }
 }
 const SHOW = ['arms', 'vr', 'event', 'gauntlet', 'trial', 'online', 'lobby'];
-function startAttract(track = prefs.track) { S.showroom = SHOW.includes(screen); if (S.showroom) return showroom(track); begin('attract', track, 99); for (let i = 0; i < 6; i++) botCar(i, i, 1, i); S.clock = 0; S.players = []; setViews([S.cars[2]]); drawMenu(); }
+// A race on land that has not finished downloading waits for it, with a word on screen; only the last thing asked for runs
+let held = 0; function hold(track, then) { const id = ASSETS.scan ? TRACKS[track]?.biome : null; if (!id || landReady(id)) return false; const me = ++held, b = $('fetch'); b.hidden = false; const go = () => { if (me !== held) return; b.hidden = true; then(); }; ASSETS.land(id).then(go, () => ASSETS.land(id).then(go, go)); return true; }
+function startAttract(track = prefs.track) { if (hold(track, () => startAttract(track))) return; S.showroom = SHOW.includes(screen); if (S.showroom) return showroom(track); begin('attract', track, 99); for (let i = 0; i < 6; i++) botCar(i, i, 1, i); S.clock = 0; S.players = []; setViews([S.cars[2]]); drawMenu(); }
 function showroom(track = S.track) { // your car on the start line, camera circling
+  if (hold(track, () => showroom(track))) return;
   begin('attract', track, 99); S.clock = 0; S.players = []; const c = addCar({ kind: 'show', id: 'show', name: '', color: prefs.color, kit: screen === 'online' || screen === 'lobby' ? prefs.kit : career.car }, 0), p = trackPoint(T, 5, 0); Object.assign(c, { x: p.x, y: p.y, gy: p.y, z: p.z, yaw: p.yaw + .5, st: .55, idx: 5, prog: 5 });
   setViews([c]); drawMenu();
 }
 function startRace() { // a plain race against bots: no menu leads here, the tests drive with it
+  if (hold(prefs.track, startRace)) return;
   begin('race', prefs.track, prefs.laps); const pick = otherColors([prefs.color]), n = Math.min(prefs.bots, 7); for (let i = 0; i < n; i++) botCar(i, i, prefs.level, pick(i));
   S.players = [addCar({ kind: 'human', id: 'p1', name: prefs.name, color: prefs.color, kit: prefs.kit }, n)]; setViews(S.players);
 }
 function startEvent() { // a career race: this season's bots, your career car, and a tally of what the event counts
+  if (hold(event.track, startEvent)) return;
   const e = event, q = e.q || SEASONS[e.season], solo = e.kind === 'time', foe = e.need?.length > 1 ? e.need.find(i => i !== career.car) : null, team = e.gaunt ? lineup(career) : null; if (team) career.car = team[0]; const n = solo ? 0 : e.bots; begin('race', e.track, e.laps); S.career = { e, goals: eventGoals(e), drift: 0, ko: 0, next: 46, left: n + 1, lead: 0 };
   const pool = VEHICLES.map((_, i) => i).filter(i => RANK[CLASS(VEHICLES[i])] >= RANK[e.cls] && RANK[CLASS(VEHICLES[i])] <= RANK[e.cls] + 1), pick = otherColors([prefs.color]);
   for (let i = 0; i < n; i++) { const boss = e.boss && i === n - 1, j = (i * 7919 % 13) / 13 - .5; addCar({ kind: 'bot', id: 'b' + i, name: boss || n === 1 ? q.rival : BOT_NAMES.filter(b => b !== q.rival)[i % 7], color: pick(i), base: q.pace + j * .05 + (boss ? .025 : 0), pace: q.pace, corner: q.corner + j * .05 + (boss ? .03 : 0), lane: (i % 3 - 1) * 1.7, kit: foe !== null && n === 1 ? foe : boss ? pool.reduce((a, b) => RATING(VEHICLES[a]) > RATING(VEHICLES[b]) ? a : b) : pool[(i * 5 + e.season * 3) % pool.length], daring: i % 2 === 0, showoff: i % 4 === 0 }, i); }
@@ -194,6 +199,7 @@ const KEY = (a, b) => touch ? b : a, LESSONS = [
   { t: 'Super nitro', d: KEY('Press Space, then Space again while it burns. Nothing can wreck you', 'Tap Nitro, then tap it again while it burns. Nothing can wreck you'), k: KEY(['Space', 'Space'], ['Nitro', 'Nitro']), before: c => { c.nitro = 1; c.nm = 0; }, go: (c, q, dt) => { if (c.nitro < .1 && !c.nm) c.nitro = 1; if (c.nm === 2) q.v += dt; return q.v / .7; } },
   { t: 'Fly', d: KEY('Hit a ramp. In the air, press S for a backflip', 'Hit a ramp. In the air, tap Brake for a backflip'), k: KEY(['S'], ['Brake']), go: c => c.air && c.airT > .35 ? 1 : 0 } ];
 function startTutorial() {
+  if (hold(0, startTutorial)) return;
   event = null; begin('race', 0, 99); S.tut = { i: 0, v: 0, done: 0 }; S.players = [addCar({ kind: 'human', id: 'p1', name: prefs.name, color: prefs.color, kit: career.car }, 0)]; setViews(S.players); S.views[0].hud?.classList.add('noplace'); store.set('taught', 1);
 }
 function lessonCard() { const Q = S.tut, l = LESSONS[Q.i], b = S.views[0]?.q?.('lesson'); if (!b) return; const keysRow = el('div', 'lk'); l.k.forEach(k => keysRow.append(el('kbd', '', k))); const bar = el('i'); bar.append(el('u')); b.replaceChildren(el('small', '', 'Lesson ' + (Q.i + 1) + ' of ' + LESSONS.length), el('b', '', l.t), el('p', '', l.d), keysRow, bar, btn('Skip lesson', () => nextLesson(true)), btn('Skip all', () => { S.tut.i = LESSONS.length - 1; nextLesson(true); })); }
@@ -202,11 +208,13 @@ function lessonTick(dt) { const Q = S.tut, c = S.players[0]; if (!Q || S.over ||
 function lessonsDone() { const first = !store.get('school', 0), card = el('div', 'card prize'); if (first) { store.set('school', 1); career.coins += 1000; keepCareer(); } card.append(el('h2', '', 'You’re ready to race'), el('p', 'did', first ? '1,000 coins to get you started' : 'Lessons finished'), el('p', 'hint', 'Win stars in Career to earn coins, buy cars from class D up to class S, and take your whole garage into the Gauntlet once you own four.')); const leave = s => { S.over = false; S.tut = null; screen = s; startAttract(); }; card.append(btn('Start your career', () => leave('career'), 'main'), btn('Main menu', () => leave('home'))); card.tabIndex = -1; $('results').replaceChildren(card); $('results').hidden = false; card.focus(); fanfare(3); if (first) P('coins', .8, { wait: .6 }); }
 const newcomer = () => !store.get('taught', 0) && !career.runs && career.owned.length < 2 && !store.get('ghost4.harbour', null);
 function startTrial() {
+  if (hold(prefs.track, startTrial)) return;
   begin('trial', prefs.track, 1e6); S.players = [addCar({ kind: 'human', id: 'p1', name: prefs.name, color: prefs.color, kit: career.car }, 0)]; S.players[0].nitro = 0;
   const g = store.get('ghost4.' + TRACKS[S.track].id, null); S.best = g?.t || 0; if (g?.p) { S.ghost = { ...g, mesh: makeCar(3, 0, true, career.car) }; scene.add(S.ghost.mesh); }
   setViews(S.players);
 }
 function startOnline(r) {
+  if (hold(r.cfg.t, () => startOnline(r))) return;
   begin('online', r.cfg.t, r.cfg.l); S.online = { id: r.id, host: r.host, start: performance.now(), sent: 0, seen: {} };
   const ps = Object.fromEntries(netPeers().map(p => [p.id, p])), used = r.grid.map(id => ps[id]?.color ?? 0), pick = otherColors(used), mine = r.host === netMe().id; S.players = [];
   r.grid.forEach((id, i) => { const p = ps[id], me = p?.me, c = addCar({ kind: me ? 'human' : 'remote', id, name: p?.name || 'Driver', color: p?.color ?? 0, kit: p?.kit ?? 0 }, r.bots + i); if (!p) c.gone = true; if (me) S.players = [c]; });
@@ -702,6 +710,6 @@ function savedCard() { // where your progress is kept, in Settings
   if (!NET.user) box.push(btn('Sign in', () => go('online'))); else box.push(btn(wiping === 1 ? 'Tap again to delete it for good' : wiping === 2 ? 'That didn’t work. Try again' : 'Delete saved progress', async () => { if (wiping !== 1) { wiping = 1; drawMenu(); setTimeout(() => { if (wiping === 1) { wiping = 0; if (screen === 'settings' && !racing()) drawMenu(); } }, 5000); return; } try { await CLOUD.erase(); wiping = 0; await netSignOut(); } catch { wiping = 2; } drawMenu(); }));
   return [field('Your progress', ...box)];
 }
-loadAssets(p => { $('bar').style.transform = `scaleX(${p * .92})`; $('loading').textContent = 'Loading ' + Math.round(p * 100) + '%'; }).then(async () => { if (SITE) await Promise.race([gateShown, new Promise(f => setTimeout(f, 9000))]); $('loading').textContent = 'Matching the graphics to your ' + (touch ? 'phone' : 'computer'); startAttract(clamp(prefs.track, 0, TRACKS.length - 1)); await new Promise(f => setTimeout(f, 30)); await measure(); graphics(); if (screen === 'home') drawMenu(); renderer.compile(scene, S.views[0].cam); renderer.compile(film3.smoke.scene, S.views[0].cam); if (!SITE) netInit(); last = performance.now(); requestAnimationFrame(frame); S.ready = true; loaded = true; stepIn(); });
+loadAssets(p => { $('bar').style.transform = `scaleX(${p * .92})`; $('loading').textContent = 'Loading ' + Math.round(p * 100) + '%'; }, TRACKS[clamp(prefs.track, 0, TRACKS.length - 1)].biome).then(async () => { if (SITE) await Promise.race([gateShown, new Promise(f => setTimeout(f, 9000))]); $('loading').textContent = 'Matching the graphics to your ' + (touch ? 'phone' : 'computer'); startAttract(clamp(prefs.track, 0, TRACKS.length - 1)); await new Promise(f => setTimeout(f, 30)); await measure(); graphics(); if (screen === 'home') drawMenu(); renderer.compile(scene, S.views[0].cam); renderer.compile(film3.smoke.scene, S.views[0].cam); if (!SITE) netInit(); last = performance.now(); requestAnimationFrame(frame); S.ready = true; loaded = true; stepIn(); setTimeout(async () => { for (const id of Object.keys(LANDS)) await ASSETS.land?.(id).catch(() => {}); }, 1500); }); // the other lands, while you look at the menu
 S.renderer = renderer; S.film = film3; S.api = { runEvent: (id, car) => { event = EVENTS.find(e => e.id === id); career.car = car ?? career.car; startEvent(); }, careerTick, careerNow: () => career, starsNow: () => starsFor(S.career.e, scoreOf(S.career, S.players[0])), keepPace, graphics, step, order, startRace, startTrial, humanInput, prefs, quit };
 }

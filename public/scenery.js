@@ -100,7 +100,7 @@ function buildScannedWorld(def) {
       const part = list.slice(at, at + (chunk || list.length)); let G = geo;
       if (chunk) { G = sharedGeometry(geo); const b = new THREE.Box3(); part.forEach(o => b.expandByPoint(D.position.set(o.x, o.y, o.z))); G.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); G.boundingSphere.radius += 4; }
       const m = new THREE.InstancedMesh(G, mat, part.length); part.forEach((o, i) => { D.position.set(o.x, o.y, o.z); D.rotation.set(o.rx || 0, o.r || 0, 0, 'YXZ'); D.scale.set(o.sx ?? o.s ?? 1, o.sy ?? o.s ?? 1, o.sz ?? o.s ?? 1); D.updateMatrix(); m.setMatrixAt(i, D.matrix); if (o.c) m.setColorAt(i, C.set(o.c)); });
-      m.frustumCulled = !!chunk; m.castShadow = shadow; m.receiveShadow = true; add(keep(m)); if (chunk && lodAs) watched(lod, m, geo, lodAs);
+      if (!chunk) cullable(m, part, 6); m.frustumCulled = true; m.castShadow = shadow; m.receiveShadow = true; add(keep(m)); if (chunk && lodAs) watched(lod, m, geo, lodAs);
     }
   };
   const RELIEF = { 't-concrete': .05, 't-planks': .03, 'f-apart': .42, 'f-brick': .42 }; // metres of depth
@@ -184,5 +184,5 @@ function buildScannedWorld(def) {
     for (let r = 0; r < 6; r++) { box(1.6, 2.4 + r, 44, 't-concrete', -WALL - 4.4 - r * 1.6, (2.4 + r) / 2 - 1.8, -28, {}, 4); for (let k = 0; k < 7; k++) box(.5, .12, 5.4, 't-planks', -WALL - 4.4 - r * 1.6, 1.05 + r, -46.3 + k * 6.1, { color: r % 2 ? '#ffffff' : '#dbe9ff' }); }
     box(11.6, .16, 46, 't-steel', -WALL - 8.6, 10.4, -28, {}, 1.6).rotation.z = -.12; for (const z of [-48, -34.7, -21.3, -8]) box(.32, 12.4, .32, 't-plate', -WALL - 13.7, 4.8, z); g.add(G); }
 
-  g.add(rampMeshes(t)); g.traverse(o => { if (o.isInstancedMesh && o.material.map && (o.material.isMeshStandardMaterial || o.material.map === scanTex('p-tyre'))) o.layers.set(1); }); return settle(g); // layer 1: too small to matter in a reflection
+  g.add(rampMeshes(t)); g.traverse(o => { if (o.isInstancedMesh && o.material.map && (o.material.isMeshStandardMaterial || o.material.map === scanTex('p-tyre'))) o.layers.set(1); }); g.traverse(o => { if (o.userData.farMat) lod.push({ mesh: o, s: o.geometry.boundingSphere, near: 150, far: 1150, mats: [o.material, o.userData.farMat] }); }); return lighten(settle(g)); // layer 1: too small to matter in a reflection
 }

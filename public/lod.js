@@ -15,7 +15,7 @@ function watched(list, mesh, full, { near = 60, far = 1e9, parts = 5 } = {}) {
 }
 let lodTurn = 0; function levels(world, views, tier) {
   const L = world.userData.lod; if (!L || lodTurn++ % 6) return; const k = [1.6, 1.2, .6, .35][tier], f = [1.6, 1.3, 1, .75][tier];
-  for (const o of L) { let d = 1e9; for (const v of views) d = Math.min(d, v.cam.position.distanceTo(o.s.center)); d -= o.s.radius; o.mesh.geometry = d < o.near * k ? o.a : o.b; o.mesh.visible = d < o.far * f; }
+  for (const o of L) { let d = 1e9; for (const v of views) d = Math.min(d, v.cam.position.distanceTo(o.s.center)); d -= o.s.radius; if (o.mats) o.mesh.material = o.mats[d < o.near * k ? 0 : 1]; else o.mesh.geometry = d < o.near * k ? o.a : o.b; o.mesh.visible = d < o.far * f; }
 }
 // Join small fixed pieces that look the same into one, then freeze everything that never moves
 function settle(g) {
@@ -40,4 +40,38 @@ function plainLit(m, sky = .2) {
         vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;
       #endif`); };
   m.customProgramCacheKey = () => key.call(m) + 'plain' + sky; return m;
+}
+// ---- making the finished world light to draw
+// Vertex indexing: a corner shared by several triangles is stored once, and the triangles point at it.
+function weld(geo, keepIndexed) {
+  if (geo.index && !keepIndexed) return geo; const n = geo.attributes.position.count, step = { position: 1e4, normal: 1e3, uv: 1e4, color: 400 }, A = Object.entries(geo.attributes).map(([k, a]) => { const d = a.isInterleavedBufferAttribute, r = d ? a.data.array : a.array, top = a.normalized ? (r instanceof Int8Array ? 127 : r instanceof Uint8Array ? 255 : r instanceof Int16Array ? 32767 : 65535) : 1; return { k, w: a.itemSize, r, top, st: d ? a.data.stride : a.itemSize, o: d ? a.offset : 0, s: step[k] || 1e4 }; });
+  const val = (q, i, j) => q.r[i * q.st + q.o + j] / q.top, seen = new Map(), map = new Uint32Array(n); let m = 0;
+  for (let i = 0; i < n; i++) { let key = ''; for (const q of A) for (let j = 0; j < q.w; j++) key += Math.round(val(q, i, j) * q.s) + ','; let at = seen.get(key); if (at === undefined) { at = m++; seen.set(key, at); } map[i] = at; }
+  if (m > n * .9) return geo; // not worth it
+  const o = new THREE.BufferGeometry(), first = new Int32Array(m).fill(-1); for (let i = 0; i < n; i++) if (first[map[i]] < 0) first[map[i]] = i;
+  for (const q of A) { const F = new Float32Array(m * q.w); for (let v = 0; v < m; v++) for (let j = 0; j < q.w; j++) F[v * q.w + j] = val(q, first[v], j); o.setAttribute(q.k, new THREE.BufferAttribute(F, q.w)); }
+  const src = geo.index ? geo.index.array : null, c = src ? src.length : n, I = m > 65535 ? new Uint32Array(c) : new Uint16Array(c); for (let q = 0; q < c; q++) I[q] = map[src ? src[q] : q]; o.setIndex(new THREE.BufferAttribute(I, 1)); o.groups = geo.groups; return o;
+}
+// Mesh quantization on the graphics card: directions and colours need far fewer digits than positions
+function slim(geo) {
+  const a = geo.attributes.normal; if (a && a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) { const q = new Int8Array(a.array.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(Math.max(-1, Math.min(1, a.array[i])) * 127); geo.setAttribute('normal', new THREE.BufferAttribute(q, 3, true)); }
+  const c = geo.attributes.color; if (c && c.array instanceof Float32Array && !c.isInterleavedBufferAttribute && c.array.every(v => v >= 0 && v <= 1)) { const q = new Uint8Array(c.array.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(c.array[i] * 255); geo.setAttribute('color', new THREE.BufferAttribute(q, c.itemSize, true)); }
+  return geo;
+}
+// Frustum culling only works on pieces: a road that runs round the whole track is always partly in view, so
+// long loose meshes are cut into squares, each of which can be skipped when the camera (or a shadow) can't see it
+function cut(mesh, cell = 170) {
+  const g = mesh.geometry, P = g.attributes.position, n = P.count; if (g.index || n < 6000) return [mesh]; g.computeBoundingSphere(); if (g.boundingSphere.radius < cell * 1.2) return [mesh];
+  const bins = new Map(); for (let t = 0; t < n; t += 3) { const x = (P.getX(t) + P.getX(t + 1) + P.getX(t + 2)) / 3, z = (P.getZ(t) + P.getZ(t + 1) + P.getZ(t + 2)) / 3, k = Math.floor(x / cell) + ',' + Math.floor(z / cell); let b = bins.get(k); if (!b) bins.set(k, b = []); b.push(t); }
+  if (bins.size < 2) return [mesh]; const out = [];
+  for (const L of bins.values()) { const e = new THREE.BufferGeometry(); for (const k in g.attributes) { const a = g.attributes[k], w = a.itemSize, F = new a.array.constructor(L.length * 3 * w); L.forEach((t, i) => { for (let v = 0; v < 3; v++) for (let j = 0; j < w; j++) F[(i * 3 + v) * w + j] = a.array[(t + v) * w + j]; }); e.setAttribute(k, new THREE.BufferAttribute(F, w, a.normalized)); }
+    const m = mesh.clone(); m.geometry = e; out.push(m); }
+  return out;
+}
+function lighten(g) { // after settle: cut, index, quantize, and say which pieces never move
+  const L = []; g.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o !== g.userData.sky && o.geometry?.attributes?.position && o.parent) L.push(o); }); let before = 0, after = 0;
+  for (const o of L) { before += o.geometry.attributes.position.count; const parts = [o], parent = o.parent; // cut(o) splits long pieces for culling; measured, it cost more draw calls than it saved here if (parts.length > 1) { parent.remove(o); o.geometry.dispose(); parts.forEach(p => parent.add(p)); }
+    for (const p of parts) { const w = weld(p.geometry); if (w !== p.geometry) { p.geometry.dispose(); p.geometry = w; w.computeBoundingSphere(); } slim(p.geometry); after += p.geometry.attributes.position.count; } }
+  g.traverse(o => { if (o.isMesh && o.layers.mask & 1 && o !== g.userData.sky) o.layers.enable(2); }); // layer 2: the still world, all the far shadow map ever draws
+  g.updateMatrixWorld(true); g.traverse(o => { if (o !== g.userData.sky) o.matrixAutoUpdate = false; }); g.userData.corners = [before, after]; return g;
 }
