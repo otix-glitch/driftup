@@ -32,7 +32,7 @@ async function loadAssets(progress, first = 'harbour') {
     const g = await read(await r.json(), use), o = {}; g.scene.updateMatrixWorld(true); g.scene.traverse(m => { if (m.isMesh) o[m.name] = plain(m); }); return o;
   };
   const tex = f => new Promise((ok, no) => tl.load('assets/' + f, t => { t.anisotropy = DEVICE.few ? 1 : 4; if (DEVICE.half && t.image.width >= 512) { const c = document.createElement('canvas'); c.width = t.image.width >> 1; c.height = t.image.height >> 1; c.getContext('2d').drawImage(t.image, 0, 0, c.width, c.height); t.image = c; } ok(t); }, undefined, () => no(new Error(f))));
-  job(new Promise((ok, no) => { const i = new Image(); i.onload = () => { ASSETS.cards = i; ok(); }; i.onerror = () => no(new Error('cards')); i.src = 'assets/cards-8.webp'; })); // small pictures of every car
+  job(new Promise((ok, no) => { const i = new Image(); i.onload = () => { ASSETS.cards = i; ok(); }; i.onerror = () => no(new Error('cards')); i.src = 'assets/cards-9.webp'; })); // small pictures of every car
   job(Promise.all([glb('wheel.json'), tex('p-rimblur.webp')]).then(([wheel, blur]) => { ASSETS.car = { wheel, blur }; }));
   const skinOf = n => [tex(n + '.jpg'), tex(n + '-n.jpg')].map(p => p.then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; return t; }));
   const rocksIn = (async () => {

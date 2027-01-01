@@ -3,7 +3,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.otixgames.driftup'
     compileSdk 36
-    defaultConfig { applicationId 'com.otixgames.driftup'; minSdk 24; targetSdk 36; versionCode 4; versionName '1.3' }
+    defaultConfig { applicationId 'com.otixgames.driftup'; minSdk 24; targetSdk 36; versionCode 5; versionName '1.4' }
     signingConfigs { release {
         if (System.getenv('KEY_FILE')) { storeFile file(System.getenv('KEY_FILE')); storePassword System.getenv('KEY_PASS'); keyAlias 'driftup'; keyPassword System.getenv('KEY_PASS') }
     } }
