@@ -10,7 +10,7 @@ android {
     buildTypes { release { minifyEnabled false; if (System.getenv('KEY_FILE')) signingConfig signingConfigs.release } }
     buildFeatures { buildConfig true }
     sourceSets { main { assets.srcDirs = ['../../public'] } }
-    androidResources { noCompress 'json', 'webp', 'jpg', 'png' }
+    androidResources { noCompress 'json', 'webp', 'jpg', 'png'; ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:<dir>m3d' } // real car models come from the site as needed, so the app stays small
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
