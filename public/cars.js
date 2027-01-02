@@ -174,7 +174,7 @@ function stepCar(c, inp, dt, t) {
     } else {
       want = -c.st * .06 * Math.min(1, v / 35); turn = -c.st * turnRate(v); if (along) turn = clamp(bend * lerp(c.br || c.turnBy ? 1 : .72, bend * c.st < 0 ? 1 : c.br || c.turnBy ? 1 : .72, Math.min(1, Math.abs(c.st) * 1.5)) + lerp(2.4, 4.6, Math.min(1, Math.abs(c.st) * 1.5)) * (edge - c.st * lerp(.5, .25, clamp(v / 50, 0, 1)) * reach - rel), -turnRate(v) * 2 * V.grip, turnRate(v) * 2 * V.grip); v = speedUp(v); // let go and the car straightens up along the road
      
-      if (inp.brake > 0) v -= Math.min(v, 40 * inp.brake * dt); if (!inp.gas && !hot) v -= v * .28 * dt;
+      if (inp.brake > 0) { c.bt = (c.bt || 0) + dt; const hard = inp.brake > .6 && v > 26; c.lock = hard && c.bt < .4; /* a hard stop at speed locks the tyres for a moment, then the ABS lets them turn */ v -= Math.min(v, inp.brake * (30 + 14 * V.grip) * (grass ? .6 : 1) * (c.lock ? .86 : 1) * dt); } else { c.bt = 0; c.lock = false; } if (!inp.gas && !hot) v -= v * .28 * dt;
     }
     c.braking = inp.brake > .3; const w = c.drift ? 5.6 : 6.4; c.spin = (c.spin || 0) + (w * w * (want - ang) - 2 * w * (c.spin || 0)) * dt; ang = clamp(ang + c.spin * dt, -1.35, 1.35); // critically damped: quick, never overshoots
     course += turn * dt; c.yaw = wrapAngle(course + ang); c.ang = ang; c.vx = Math.sin(course) * v; c.vz = Math.cos(course) * v; c.f = v * Math.cos(ang); c.l = v * Math.sin(ang);
@@ -255,12 +255,19 @@ function poseCar(c, dt, t) { // put the mesh where the car is
   g.rotation.order = 'YXZ'; g.rotation.set(c.pitch, c.yaw, c.roll); g.position.set(0, -M, 0).applyEuler(g.rotation); g.position.x += c.x; g.position.y += c.y + M; g.position.z += c.z; // turn about the middle, not the wheels
   const down = !c.air && !c.crash; c.squash = (c.squash || 0) * Math.exp(-dt * 7);
   u.roll = lerp(u.roll, down ? c.st * Math.min(1, Math.abs(c.f) / 40) * (c.drift ? .12 : .07) : 0, Math.min(1, dt * 8));
-  u.pitch = lerp(u.pitch || 0, c.braking ? .045 : c.boost ? -.05 : 0, Math.min(1, dt * 8));
+  // suspension: the body rides on springs. It dives under braking, squats under power and rolls with how hard the car is really turning;
+  // drifting, the springs go soft: it leans further, sits down on its rear, and swings across when the slide changes sides
+  const h = Math.min(dt, 1 / 30), aF = down ? clamp((c.f - (u.pf ?? c.f)) / Math.max(dt, 1 / 240), -60, 60) : 0, yr = down ? wrapAngle(c.yaw - (u.py ?? c.yaw)) / Math.max(dt, 1 / 240) : 0; u.pf = c.f; u.py = c.yaw;
+  u.af = lerp(u.af || 0, aF, Math.min(1, dt * 12)); u.al = lerp(u.al || 0, clamp(yr * Math.abs(c.f), -45, 45), Math.min(1, dt * 10));
+  const soft = c.drift ? 1.6 : 1, spring = (k, tgt, K, Z) => { u[k + 'v'] = (u[k + 'v'] || 0) + (K * (tgt - (u[k] || 0)) - 2 * Z * Math.sqrt(K) * (u[k + 'v'] || 0)) * h; u[k] = (u[k] || 0) + u[k + 'v'] * h; return u[k]; };
+  u.pitch = spring('sp', down ? clamp(-u.af * .0017, -.06, .08) + (c.drift ? -.02 : 0) : 0, 70, .5);
+  u.sroll = spring('sr', down ? clamp(-u.al * .0024 * soft, -.11 * soft, .11 * soft) + (c.drift ? (c.dd || 0) * .06 * Math.min(1, Math.abs(c.ang || 0) * 2) : 0) : 0, c.drift ? 36 : 58, c.drift ? .42 : .6);
+  u.heave = spring('sh', down ? (c.drift ? -.03 : 0) + (c.f > 8 && !c.grass ? Math.sin(u.shake * 17 + c.x) * Math.sin(u.shake * 5.3) * .004 : 0) : .05, 90, .45);
   u.shake = (u.shake || 0) + dt; const rough = down && c.grass ? Math.sin(u.shake * 23) * .012 * Math.min(1, Math.abs(c.f) / 20) : 0;
-  u.body.rotation.set(u.pitch * (u.bike ? 1.6 : 1), 0, u.bike ? -u.roll * (c.drift ? 5 : 8) : u.roll); /* a bike leans into the bend */ u.body.position.y = rough - c.squash + (c.air ? .06 : 0);
+  u.body.rotation.set(u.pitch * (u.bike ? 1.6 : 1), 0, u.bike ? -u.roll * (c.drift ? 5 : 8) : u.sroll); /* a bike leans into the bend */ u.body.position.y = rough - c.squash + (u.bike ? (c.air ? .06 : 0) : u.heave);
   // wheels roll at road speed up to the point where a screen can't show it; past that the spokes blur into a disc
   const v = Math.abs(c.f), blur = smooth(9, 17, v); u.spin = (u.spin + Math.sign(c.f) * Math.min(v / .355, 24) * dt) % (Math.PI * 200);
-  for (const [k, w] of u.wheels.entries()) { w.steer.rotation.y = (w.front ?? k < 2) ? -c.st * (u.bike ? .15 : .42) : 0; for (const s of w.spin) s.rotation.x = u.spin * w.dir; if (w.disc) { w.disc.visible = blur > .02; w.rim.visible = blur < .98; } }
+  for (const [k, w] of u.wheels.entries()) { w.steer.rotation.y = (w.front ?? k < 2) ? (c.drift && !u.bike && down ? clamp(-(c.ang || 0) * .9, -.6, .6) : -c.st * (u.bike ? .15 : .42)) : 0; /* drifting, the front wheels countersteer along the way the car is really going */ for (const s of w.spin) s.rotation.x = u.spin * w.dir; if (w.disc) { w.disc.visible = blur > .02; w.rim.visible = blur < .98; } }
   if (u.blur) u.blur.opacity = blur; if (u.glow) u.glow.visible = down;
   u.brake.color.set(c.braking ? '#ff3a2a' : '#8d1712');
   u.flames.forEach(f => { f.visible = c.boost; const k = (f.userData.k || 1) * (c.nm === 2 ? 1.7 : 1); if (c.boost) f.scale.set(k, k, k * (.55 + Math.random() * .3)); });

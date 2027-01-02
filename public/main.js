@@ -63,7 +63,7 @@ const smokeAt = (c, side, back, o) => { const sx = Math.sin(c.yaw), cz = Math.co
 function effects(c, dt) {
   const near = S.views.some(v => (v.cam.position.x - c.x) ** 2 + (v.cam.position.z - c.z) ** 2 < 7000); if (c.dust) { c.dust = 0; if (near) for (let i = 0; i < 6; i++) { const a = i * 1.05; film3.smoke.add({ x: c.x + Math.sin(a), y: c.y + .3, z: c.z + Math.cos(a), vx: Math.sin(a) * 4 + c.vx * .3, vz: Math.cos(a) * 4 + c.vz * .3, r: .5, grow: 1.7, life: 1.1, a: .7, col: [.86, .82, .74] }); } }
   if (c.air || c.crash) { c.sk = null; return; }
-  const v = Math.hypot(c.vx, c.vz), ang = v > 6 ? Math.abs(wrapAngle(c.yaw - Math.atan2(c.vx, c.vz))) : 0, slide = c.drift && ang > .1, off = c.grass && v > 12, water = !off && !c.br && v > 9 ? puddleAt(c.x, c.z) : 0;
+  const v = Math.hypot(c.vx, c.vz), ang = v > 6 ? Math.abs(wrapAngle(c.yaw - Math.atan2(c.vx, c.vz))) : 0, slide = c.drift && ang > .1 || c.lock, off = c.grass && v > 12, water = !off && !c.br && v > 9 ? puddleAt(c.x, c.z) : 0;
   c.puff = (c.puff || 0) - dt;
   if (near && c.puff <= 0) {
     if (water > .3) { c.puff = .02; for (const s of [-1, 1]) smokeAt(c, s * 1, 1.1 + Math.random() * .8, { vx: c.vx * (.55 + Math.random() * .25) - Math.cos(c.yaw) * s * (2 + Math.random() * 4), vz: c.vz * (.55 + Math.random() * .25) + Math.sin(c.yaw) * s * (2 + Math.random() * 4), vy: 1.4 + Math.random() * 3, fall: 12, r: .22, grow: 1, life: .5, a: 1.5, col: [.8, .9, 1] }); }
